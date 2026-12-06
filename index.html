@@ -174,9 +174,9 @@ body[data-side="0"] .aura .a,body[data-side="1"] .aura .b,body[data-side="n"] .a
   box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--rc) 50%,transparent),0 22px 44px -24px color-mix(in srgb,var(--rc) 75%,transparent)}
 .pcard::after{content:"";position:absolute;left:0;right:0;bottom:0;height:5px;background:var(--rc)}
 .pcard::before{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;background:linear-gradient(105deg,transparent 38%,rgba(255,255,255,.18) 50%,transparent 62%);transform:translateX(-130%)}
-.pcard.land{animation:land .55s var(--out)}
+.pcard.land{animation:land .62s var(--out)}
 .pcard.land::before{animation:sheen 1s .12s ease-out}
-@keyframes land{from{transform:scale(.88) rotateX(14deg);opacity:0}}
+@keyframes land{0%{transform:translateY(-12px) scale(1.16) rotateX(18deg);opacity:0;filter:brightness(2.4) saturate(1.5)}40%{transform:scale(.975) rotateX(-2deg);opacity:1;filter:brightness(1.3)}68%{transform:scale(1.012)}100%{transform:none;filter:none}}
 @keyframes sheen{to{transform:translateX(130%)}}
 .pc-rating{position:absolute;left:16px;top:14px;text-align:left;line-height:1}
 .pc-rating b{display:block;font:800 30px/1 var(--num);color:var(--rc);letter-spacing:-.02em}
@@ -197,6 +197,14 @@ body[data-side="0"] .aura .a,body[data-side="1"] .aura .b,body[data-side="n"] .a
 .stage.reeling .reel{opacity:1}
 .stage.reeling .pcard{visibility:hidden}
 .track{display:flex;gap:8px;padding-left:8px;will-change:transform}
+.reel .marker::before,.reel .marker::after{content:"";position:absolute;left:50%;margin-left:-7px;border:7px solid transparent}
+.reel .marker::before{top:-8px;border-top-color:var(--r-gold)}.reel .marker::after{bottom:-8px;border-bottom-color:var(--r-gold)}
+.reel .beam{position:absolute;left:50%;top:0;bottom:0;width:170px;margin-left:-85px;z-index:1;pointer-events:none;opacity:0;background:radial-gradient(50% 70% at 50% 50%,color-mix(in srgb,var(--rc) 55%,transparent),transparent 72%)}
+.reel.won .beam{animation:beam .5s ease-out both}
+.reel.won .mini{opacity:.25;filter:saturate(.3);transition:opacity .2s,filter .2s}
+.reel.won .mini.hitc{opacity:1;filter:none;transform:scale(1.1);z-index:2;transition:transform .25s var(--out)}
+.reel.won .marker{opacity:0;transition:opacity .15s}
+@keyframes beam{0%{opacity:0;transform:scaleX(.3)}35%{opacity:1}100%{opacity:.8;transform:scaleX(1)}}
 .reel .marker{position:absolute;left:50%;top:10px;bottom:10px;width:2px;margin-left:-1px;background:var(--r-gold);box-shadow:0 0 14px var(--r-gold);z-index:2;border-radius:2px}
 .reel::before,.reel::after{content:"";position:absolute;top:0;bottom:0;width:56px;z-index:1;pointer-events:none}
 .reel::before{left:0;background:linear-gradient(90deg,#0a0e16,transparent)}
@@ -234,9 +242,21 @@ body[data-side="0"] .aura .a,body[data-side="1"] .aura .b,body[data-side="n"] .a
 /* coin toss for the first card */
 .flip{position:fixed;inset:0;z-index:30;display:grid;place-items:center;background:rgba(6,9,14,.86);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);animation:fadeout .35s ease 1.3s forwards}
 .flip div{text-align:center;display:flex;flex-direction:column;align-items:center;gap:16px;padding:0 20px}
-.coin{width:84px;height:84px;border-radius:50%;background:conic-gradient(var(--t) 0 50%,var(--ct) 0 100%);box-shadow:0 0 0 6px rgba(255,255,255,.06),0 0 40px rgba(136,71,255,.35);animation:spin 1s cubic-bezier(.3,.7,.4,1)}
-.flip h2{font-size:21px}
-@keyframes spin{from{transform:rotateY(0) scale(.6)}to{transform:rotateY(1440deg) scale(1)}}
+.coinw{position:relative;display:grid;place-items:center;width:104px;height:150px}
+.coinw .cwave{position:absolute;left:4px;bottom:0;width:96px;height:96px;border-radius:50%;border:3px solid var(--cf);box-shadow:0 0 30px var(--cf);opacity:0;animation:cwave .7s ease-out .95s both}
+.coinw .cshadow{position:absolute;bottom:-14px;left:50%;width:70px;height:12px;margin-left:-35px;border-radius:50%;background:rgba(0,0,0,.55);filter:blur(4px);animation:cshadow 1.05s cubic-bezier(.25,.75,.35,1) both}
+.coin{position:absolute;left:4px;bottom:0;width:96px;height:96px;transform-style:preserve-3d;animation:coinflip 1.05s cubic-bezier(.25,.75,.35,1) both}
+.coin i{position:absolute;inset:0;border-radius:50%;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:grid;place-items:center;font:800 34px/1 var(--num);color:rgba(10,14,22,.62);box-shadow:inset 0 0 0 5px rgba(255,255,255,.3),inset 0 -8px 14px rgba(0,0,0,.28),0 0 44px color-mix(in srgb,var(--c) 60%,transparent)}
+.coin i::after{content:"";position:absolute;inset:0;border-radius:50%;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.55) 45%,transparent 60%);background-size:250% 100%;animation:glint 1.05s linear both}
+.coin .cf{--c:var(--cf);background:radial-gradient(circle at 35% 30%,color-mix(in srgb,var(--cf) 55%,#fff),var(--cf) 62%)}
+.coin .cb{--c:var(--cb);background:radial-gradient(circle at 35% 30%,color-mix(in srgb,var(--cb) 55%,#fff),var(--cb) 62%);transform:rotateY(180deg)}
+.flip h2{font-size:21px;animation:flipTxt .45s var(--out) .15s both}
+.flip p{animation:flipTxt .45s var(--out) .25s both}
+@keyframes coinflip{0%{transform:translateY(0) rotateY(0) scale(.55)}48%{transform:translateY(-54px) rotateY(1080deg) scale(1.08)}86%{transform:translateY(0) rotateY(1800deg) scale(1)}93%{transform:translateY(-6px) rotateY(1800deg)}100%{transform:translateY(0) rotateY(1800deg) scale(1)}}
+@keyframes cshadow{0%{transform:scale(.5);opacity:.6}48%{transform:scale(.45);opacity:.25}86%,100%{transform:scale(1);opacity:.7}}
+@keyframes cwave{0%{opacity:.9;transform:scale(1)}100%{opacity:0;transform:scale(2.4)}}
+@keyframes glint{0%,70%{background-position:120% 0}100%{background-position:-60% 0}}
+@keyframes flipTxt{from{opacity:0;transform:translateY(10px) scale(.96)}}
 @keyframes fadeout{to{opacity:0;visibility:hidden}}
 
 /* result */
@@ -268,7 +288,7 @@ body[data-side="0"] .aura .a,body[data-side="1"] .aura .b,body[data-side="n"] .a
 @keyframes win{from{transform:scale(.7);opacity:0}}
 .after{display:flex;flex-direction:column;gap:12px}
 .stat{font-size:14px;color:var(--muted);text-align:center}
-.confetti{position:fixed;inset:0;pointer-events:none;z-index:60;overflow:hidden}
+.confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:60}
 .confetti i{position:absolute;top:34%;width:8px;height:13px;border-radius:2px;animation:conf var(--d) cubic-bezier(.2,.6,.35,1) var(--dl) both}
 @keyframes conf{0%{transform:translate(0,0) rotate(0);opacity:1}35%{transform:translate(calc(var(--x)*.6),-18vh) rotate(calc(var(--r)*.4));opacity:1}100%{transform:translate(var(--x),var(--y)) rotate(var(--r));opacity:0}}
 
@@ -372,7 +392,7 @@ body[data-side="0"] .aura .a,body[data-side="1"] .aura .b,body[data-side="n"] .a
 /* reveals for the other games */
 .stage.reeling .rv{opacity:1}
 .rv{position:absolute;inset:0;z-index:3;border-radius:22px;overflow:hidden;pointer-events:none;display:grid;place-items:center;opacity:0}
-.stage.rs-walkout.reeling .pcard{visibility:visible;animation:silh calc(1100ms) linear both}
+.stage.rs-walkout.reeling .pcard{visibility:visible;animation:silh 1100ms linear var(--rd,0ms) both}
 @keyframes silh{0%,62%{filter:brightness(0) drop-shadow(0 0 18px var(--rc))}100%{filter:none}}
 .rv-walk{background:transparent}
 .rv-walk .flash{position:absolute;inset:-40%;background:radial-gradient(circle,rgba(255,255,255,.95),rgba(255,255,255,0) 60%);opacity:0;animation:flash .5s ease-out calc(var(--rd,0ms) + 560ms) both}
@@ -496,6 +516,16 @@ body[data-side="0"] .aura .a,body[data-side="1"] .aura .b,body[data-side="n"] .a
 .goat-in>b{font:800 22px/1.1 var(--num)}
 .goat-c{font-weight:700;color:#f4c542;background:rgba(244,197,66,.12);padding:5px 12px;border-radius:99px}
 @keyframes goatIn{from{opacity:0;transform:scale(1.15)}}
+.goatov{overflow:hidden}
+.goatov::before{content:"";position:absolute;left:50%;top:45%;width:160vmax;height:160vmax;margin:-80vmax 0 0 -80vmax;pointer-events:none;background:repeating-conic-gradient(rgba(244,197,66,.17) 0 5deg,transparent 5deg 15deg);-webkit-mask:radial-gradient(closest-side,#000 8%,transparent 62%);mask:radial-gradient(closest-side,#000 8%,transparent 62%);animation:raysSpin 16s linear infinite}
+.goat-in{position:relative}
+.goatov .gs{position:absolute;left:var(--x);top:var(--y);width:var(--z);height:var(--z);background:#ffe9a8;clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%);filter:drop-shadow(0 0 6px #f4c542);opacity:0;animation:twk 1.4s ease-in-out calc(var(--gd) + var(--d)) infinite}
+.goatov .mini{animation:goatCard .8s var(--out) calc(var(--gd) + .12s) both}
+.goatov .goat-k{animation:goatSlam .55s var(--out) var(--gd) both,goatPulse 1.2s ease-in-out calc(var(--gd) + .55s) infinite}
+@keyframes raysSpin{to{transform:rotate(360deg)}}
+@keyframes twk{0%,100%{opacity:0;transform:scale(.3) rotate(0)}50%{opacity:1;transform:scale(1.15) rotate(90deg)}}
+@keyframes goatCard{0%{transform:scale(.4) rotateY(180deg);opacity:0}60%{transform:scale(1.28) rotateY(-8deg);opacity:1}100%{transform:scale(1.15)}}
+@keyframes goatSlam{0%{transform:scale(2.6);opacity:0;letter-spacing:.3em}60%{transform:scale(.94);opacity:1}100%{transform:none;letter-spacing:.02em}}
 @keyframes goatPulse{50%{filter:drop-shadow(0 0 34px rgba(244,197,66,.85))}}
 .pcard.goat::before{background:linear-gradient(105deg,transparent 30%,rgba(255,236,170,.35) 50%,transparent 70%)}
 .pcard.goat{box-shadow:inset 0 0 0 2px var(--rc),0 0 40px -6px color-mix(in srgb,var(--rc) 70%,transparent)}
@@ -762,7 +792,55 @@ body::after{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;opac
 [data-theme="light"] .mapbg .glow{opacity:.55}
 [data-theme="light"] .mapbg::after{background:radial-gradient(130% 100% at 50% 40%,transparent 60%,rgba(21,27,39,.06))}
 [data-theme="light"] body::after{opacity:.035;mix-blend-mode:multiply}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.flip{display:none}.stage.reeling .pcard{visibility:visible}.stage.reeling .reel{display:none}.rrow,.dl{opacity:1}}
+/* ================= reveal impact: one layer for every game, louder for rarer cards =================
+   .fx.back sits behind the card (light rays, halo), .fx.front over it (edge pulse, shockwave, bloom, sparks). */
+.stage{isolation:isolate}
+.fx{position:absolute;inset:0;pointer-events:none}
+.fx.back{z-index:-1}.fx.front{z-index:4}
+.fx i,.fx b{position:absolute;left:50%;top:50%;pointer-events:none}
+.fx .edge{left:0;top:0;width:100%;height:100%;border-radius:22px;box-shadow:0 0 0 2px var(--rc),0 0 34px 4px color-mix(in srgb,var(--rc) 70%,transparent);opacity:0;animation:edge .8s cubic-bezier(.2,.7,.3,1) both}
+.fx .ring{width:220px;height:220px;margin:-110px 0 0 -110px;border-radius:50%;border:3px solid var(--rc);box-shadow:0 0 26px var(--rc),inset 0 0 26px var(--rc);opacity:0;animation:ring .75s cubic-bezier(.2,.7,.3,1) both}
+.fx .ring.r2{animation-delay:.14s;border-width:2px}
+.fx .bloom{left:0;top:0;width:100%;height:100%;border-radius:22px;background:radial-gradient(60% 70% at 50% 42%,rgba(255,255,255,.95),color-mix(in srgb,var(--rc) 65%,transparent) 55%,transparent 82%);mix-blend-mode:screen;opacity:0;animation:bloom .7s ease-out both}
+.fx .rays{width:680px;height:680px;margin:-340px 0 0 -340px;border-radius:50%;background:repeating-conic-gradient(color-mix(in srgb,var(--rc) 75%,#fff) 0deg 3.5deg,transparent 3.5deg 15deg);
+  -webkit-mask:radial-gradient(closest-side,#000 16%,rgba(0,0,0,.45) 42%,transparent 70%);mask:radial-gradient(closest-side,#000 16%,rgba(0,0,0,.45) 42%,transparent 70%);opacity:0;animation:rays 1.6s ease-out both}
+.fx .halo{left:6%;top:10%;width:88%;height:80%;border-radius:30px;background:var(--rc);filter:blur(36px);opacity:0;animation:halo 1.7s ease-out both}
+.fx .sp{width:7px;height:7px;margin:-3.5px 0 0 -3.5px;border-radius:50%;background:#fff;box-shadow:0 0 6px 2px var(--rc),0 0 16px 5px color-mix(in srgb,var(--rc) 55%,transparent);opacity:0;animation:spark var(--du) cubic-bezier(.12,.8,.3,1) var(--dl) both}
+.fx .sp.st{width:3px;height:18px;margin:-9px 0 0 -1.5px;border-radius:2px}
+.stage.quake{animation:quake .5s cubic-bezier(.36,.07,.19,.97)}
+.stage.quake.big{animation:quakeBig .6s cubic-bezier(.36,.07,.19,.97)}
+@keyframes edge{0%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.1,1.22)}}
+@keyframes ring{0%{opacity:.95;transform:scale(.3)}100%{opacity:0;transform:scale(2.7)}}
+@keyframes bloom{0%{opacity:0}14%{opacity:1}100%{opacity:0}}
+@keyframes rays{0%{opacity:0;transform:scale(.35) rotate(-25deg)}22%{opacity:.9}100%{opacity:0;transform:scale(1.12) rotate(35deg)}}
+@keyframes halo{0%{opacity:0;transform:scale(.8)}25%{opacity:.7;transform:scale(1.08)}100%{opacity:0;transform:scale(1)}}
+@keyframes spark{0%{opacity:1;transform:translate(0,0) rotate(var(--a)) scale(var(--s))}60%{opacity:1;transform:translate(var(--tx),var(--ty)) rotate(var(--a)) scale(var(--s))}100%{opacity:0;transform:translate(calc(var(--tx)*1.12),calc(var(--ty) + 46px)) rotate(var(--a)) scale(.2)}}
+@keyframes quake{10%,90%{transform:translate(-1px,1px)}20%,80%{transform:translate(2px,-1px)}30%,50%,70%{transform:translate(-4px,2px)}40%,60%{transform:translate(4px,-1px)}}
+@keyframes quakeBig{10%,90%{transform:translate(-2px,1px) rotate(-.2deg)}20%,80%{transform:translate(4px,-2px)}30%,50%,70%{transform:translate(-7px,3px) rotate(.3deg)}40%,60%{transform:translate(7px,-2px) rotate(-.3deg)}}
+/* foil on the rarest cards; follows the mouse together with the tilt */
+.stage .pcard{transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .3s var(--out)}
+.pcard .holo{display:none}
+.pcard.r-gold .holo,.pcard.r-cov .holo,.pcard.goat .holo{display:block;position:absolute;inset:-40%;z-index:1;pointer-events:none;mix-blend-mode:color-dodge;opacity:.4;
+  background:linear-gradient(115deg,transparent 36%,rgba(255,80,170,.34) 42%,rgba(255,226,90,.32) 47%,rgba(90,255,214,.32) 52%,rgba(122,120,255,.34) 57%,transparent 63%);
+  translate:calc(var(--mx,0) * 40%) calc(var(--my,0) * 24%);animation:holo 6s ease-in-out infinite}
+.pcard.r-cov .holo{opacity:.26}
+@keyframes holo{0%,100%{transform:translateX(-20%)}50%{transform:translateX(20%)}}
+/* FIFA walkout: two spotlights sweep the silhouette */
+.rv-walk .spot{position:absolute;bottom:-25%;width:70%;height:170%;background:linear-gradient(to top,color-mix(in srgb,var(--rc,#fff) 60%,transparent),transparent 85%);clip-path:polygon(44% 100%,56% 100%,100% 0,0 0);filter:blur(5px);mix-blend-mode:screen;opacity:0;transform-origin:50% 100%}
+.rv-walk .spot.l{left:-22%;animation:spotl .95s ease-in-out var(--rd,0ms) both}
+.rv-walk .spot.r{right:-22%;animation:spotr .95s ease-in-out calc(var(--rd,0ms) + 60ms) both}
+@keyframes spotl{0%{opacity:0;transform:rotate(-38deg)}25%{opacity:.85}62%{opacity:.9;transform:rotate(26deg)}100%{opacity:0;transform:rotate(8deg)}}
+@keyframes spotr{0%{opacity:0;transform:rotate(38deg)}25%{opacity:.85}62%{opacity:.9;transform:rotate(-26deg)}100%{opacity:0;transform:rotate(-8deg)}}
+/* F1: lights out and the field launches past */
+.rv-lights b.stk{position:absolute;left:0;top:var(--y);width:45%;height:2px;border-radius:2px;background:linear-gradient(90deg,transparent,#fff);opacity:0;animation:streak .3s ease-in calc(var(--rd,0ms) + 910ms + var(--d)) both}
+@keyframes streak{0%{opacity:0;transform:translateX(-110%)}30%{opacity:.95}100%{opacity:0;transform:translateX(250%)}}
+/* anime capsule: a burst of light as it pops */
+.rv-cap .cglow{position:absolute;left:50%;top:50%;width:130px;height:130px;margin:-65px 0 0 -65px;border-radius:50%;background:radial-gradient(closest-side,#fff,color-mix(in srgb,var(--rc,#ff6fa8) 70%,transparent) 45%,transparent);opacity:0;animation:cglow .55s ease-out calc(var(--rd,0ms) + 520ms) both}
+@keyframes cglow{0%{opacity:0;transform:scale(.3)}40%{opacity:1}100%{opacity:0;transform:scale(3.2)}}
+/* Marvel: light leaks through the gap before the doors part */
+.rv-door .leak{position:absolute;left:50%;top:0;bottom:0;width:4px;margin-left:-2px;z-index:1;background:#fff;box-shadow:0 0 18px 6px color-mix(in srgb,var(--rc,#fff) 80%,transparent),0 0 60px 20px color-mix(in srgb,var(--rc,#fff) 50%,transparent);opacity:0;animation:leak .7s ease-in var(--rd,0ms) both}
+@keyframes leak{0%{opacity:0;transform:scaleY(.2)}70%{opacity:1;transform:scaleY(1)}84%{opacity:1;transform:scaleX(5)}100%{opacity:0;transform:scaleX(14)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.fx,.pcard .holo{display:none!important}.flip{display:none}.stage.reeling .pcard{visibility:visible}.stage.reeling .reel{display:none}.rrow,.dl{opacity:1}}
 .avw .ttag.tlogo{padding:3px 4px;line-height:0}.ttag.tlogo img{display:block;height:12px;width:auto;max-width:26px;object-fit:contain}
 .avw.lg .ttag.tlogo{padding:4px 5px}.avw.lg .ttag.tlogo img{height:17px;max-width:36px}
 .avw.sm .ttag.tlogo{padding:2px}.avw.sm .ttag.tlogo img{height:8px;max-width:18px}
@@ -1975,12 +2053,12 @@ function revealHtml(style,p){
   switch(style){
     case 'pour':return `<div class="rv rv-pour ${p?rcls(p)+' st-'+p.role:''}"><i class="stream"></i><div class="glass"><div class="gin"><b class="liq"></b><b class="foam"></b>${[18,34,52,66,80].map((x,k)=>`<i class="bub" style="--x:${x}%;--d:${220+k*90}ms"></i>`).join('')}</div>`+
       `<svg viewBox="0 0 96 140"><path d="M4 2h88l-10 134H14z"/></svg></div></div>`;
-    case 'lights':return `<div class="rv rv-lights">${'<i></i>'.repeat(5)}</div>`;
+    case 'lights':return `<div class="rv rv-lights">${'<i></i>'.repeat(5)}${[14,27,41,55,69,83].map((y,k)=>`<b class="stk" style="--y:${y}%;--d:${(k*37)%110}ms"></b>`).join('')}</div>`;
     case 'crate':return `<div class="rv rv-crate ${p?rcls(p):''}"><div class="crate"><b class="box"></b><b class="burst"></b><b class="lid"></b></div></div>`;
-    case 'walkout':return `<div class="rv rv-walk"><i class="flash"></i></div>`;
-    case 'assemble':return `<div class="rv rv-asm">${Array.from({length:9},(_,k)=>`<i style="left:${(k%3)*33.3}%;top:${Math.floor(k/3)*33.3}%;--k:${k};--dx:${((k%3)-1)*90+((k*37)%40-20)}px;--dy:${(Math.floor(k/3)-1)*80+((k*53)%40-20)}px;--rt:${(k*47)%60-30}deg"></i>`).join('')}</div>`;
-    case 'capsule':return `<div class="rv rv-cap"><div class="cap"><b class="top"></b><b class="bot"></b></div></div>`;
-    case 'door':return `<div class="rv rv-door"><b class="dl"></b><b class="dr"></b></div>`;
+    case 'walkout':return `<div class="rv rv-walk ${p?rcls(p):''}"><i class="spot l"></i><i class="spot r"></i><i class="flash"></i></div>`;
+    case 'assemble':return `<div class="rv rv-asm ${p?rcls(p):''}">${Array.from({length:9},(_,k)=>`<i style="left:${(k%3)*33.3}%;top:${Math.floor(k/3)*33.3}%;--k:${k};--dx:${((k%3)-1)*90+((k*37)%40-20)}px;--dy:${(Math.floor(k/3)-1)*80+((k*53)%40-20)}px;--rt:${(k*47)%60-30}deg"></i>`).join('')}</div>`;
+    case 'capsule':return `<div class="rv rv-cap ${p?rcls(p):''}"><i class="cglow"></i><div class="cap"><b class="top"></b><b class="bot"></b></div></div>`;
+    case 'door':return `<div class="rv rv-door ${p?rcls(p):''}"><i class="leak"></i><b class="dl"></b><b class="dr"></b></div>`;
   }
   return '';
 }
@@ -1988,7 +2066,25 @@ function startReveal(stage,id,delay){
   if(GM.reveal==='reel')return startReel(stage,id,delay);
   if(!stage)return;const card=stage.querySelector('.pcard');
   stage.style.setProperty('--rd',delay+'ms');
-  setTimeout(()=>{if(!stage.isConnected)return;stage.classList.remove('reeling');const o=stage.querySelector('.rv');if(o)o.remove();card.classList.add('land');},delay+REVEAL_MS-80);
+  setTimeout(()=>{if(!stage.isConnected)return;stage.classList.remove('reeling');const o=stage.querySelector('.rv');if(o)o.remove();card.classList.add('land');landFx(stage,P[id]);},delay+REVEAL_MS-80);
+}
+// Impact when a card lands, scaled by rarity: an edge pulse and sparks for every card, light rays from purple up,
+// a halo and shockwave from pink up, a white bloom and a shake for red and gold, the most for rare (GOAT/legend) cards.
+const RAR_LV={ind:0,mil:1,res:2,cla:3,cov:4,gold:5};
+function landFx(stage,p){
+  if(!stage||!p||reduceMotion())return;
+  const lv=p.special?6:RAR_LV[rarOf(p.hc)]||0,rc=rcls(p);
+  stage.querySelectorAll('.fx').forEach(e=>e.remove());
+  const back=document.createElement('div'),front=document.createElement('div');
+  back.className='fx back '+rc;front.className='fx front '+rc;back.setAttribute('aria-hidden','true');front.setAttribute('aria-hidden','true');
+  back.innerHTML=(lv>=2?'<i class="rays"></i>':'')+(lv>=3?'<i class="halo"></i>':'');
+  let h='<i class="edge"></i>'+(lv>=3?'<i class="ring"></i>':'')+(lv>=4?'<i class="ring r2"></i><i class="bloom"></i>':'');
+  const n=[6,9,13,18,26,34,44][lv],reach=110+lv*28;
+  for(let k=0;k<n;k++){const a=(k/n)*Math.PI*2+Math.random()*.5,d=reach*(.55+Math.random()*.6),st=lv>=4&&k%3===0;
+    h+=`<b class="sp${st?' st':''}" style="--tx:${Math.round(Math.cos(a)*d*1.25)}px;--ty:${Math.round(Math.sin(a)*d*.8)}px;--a:${st?Math.round(a*57.3+90):0}deg;--s:${(.55+Math.random()*.8).toFixed(2)};--dl:${Math.round(Math.random()*110)}ms;--du:${Math.round(650+Math.random()*450)}ms"></b>`;}
+  front.innerHTML=h;stage.append(back,front);
+  if(lv>=4){stage.classList.remove('quake','big');void stage.offsetWidth;stage.classList.add('quake');if(lv>=5)stage.classList.add('big');}
+  setTimeout(()=>{back.remove();front.remove();stage.classList.remove('quake','big');},1800);
 }
 
 /* ================= bot ================= */
@@ -2217,7 +2313,7 @@ function renderDraft(){
   if(showId!=null){const p=P[showId],s=g.phase==='sold'?g.sold:null;
     const fx=s?(s.how==='skip'?'drop':'fly'+s.t):(fresh&&!reel&&motion?'land':'');
     card=`<div class="stage ${reel?'reeling rs-'+GM.reveal:''}" id="stage">
-      <article class="pcard ${rcls(p)} ${fx}" data-pid="${p.id}" tabindex="0" aria-label="${esc(pName(p))}, rating ${fmtR(p.hl)}">
+      <article class="pcard ${rcls(p)} ${fx}" data-pid="${p.id}" tabindex="0" aria-label="${esc(pName(p))}, rating ${fmtR(p.hl)}"><i class="holo" aria-hidden="true"></i>
         <div class="pc-rating"><b class="num">${fmtR(p.hl)}</b><small>${T('rl_'+GK)}</small></div>
         <span class="chip pc-role role-${String(p.role).replace('/','')}">${esc(roleName(p))}</span>
         ${avatar(p,'lg')}
@@ -2281,8 +2377,8 @@ function renderDraft(){
       ${log?`<div class="logwrap"><div class="lbl" style="margin-bottom:8px">${T('recent')}</div><ul class="log">${log}</ul></div>`:''}
     </div>
   </main>
-  ${goat?`<div class="goatov" id="goat" data-act="goat-x" style="--gd:${goatAt}ms"><div class="goat-in"><span class="goat-k">${esc(P[showId].gk||'THE GOAT')}</span>${miniCard(P[showId])}<b>${esc(pName(P[showId]))}</b><span class="muted">${esc(P[showId].peak)}${P[showId].max?`, ${P[showId].pts}/${P[showId].max} ${T('ptsShort')}`:''}, ${T('rl_'+GK)} ${fmtR(P[showId].hl)}</span>${titlesOf(P[showId])?`<span class="goat-wc">🏆 ${esc(titlesOf(P[showId]))}</span>`:''}<span class="goat-c">${T('goatChance',Math.round(chanceOf(showId)*100))}</span></div></div>`:''}
-  ${g.cardNo===1&&flipLeft>0&&g.phase==='offer'?`<div class="flip" id="flip"><div><div class="coin"></div><h2>${T('firstOpen',nameC(g.first))}</h2><p class="muted">${T('thenAlt')}</p></div></div>`:''}`;
+  ${goat?`<div class="goatov" id="goat" data-act="goat-x" style="--gd:${goatAt}ms">${Array.from({length:16},(_,k)=>`<i class="gs" style="--x:${(k*61+7)%96+2}%;--y:${(k*37+11)%88+6}%;--z:${8+(k*7)%12}px;--d:${(k*173)%1200}ms"></i>`).join('')}<div class="goat-in"><span class="goat-k">${esc(P[showId].gk||'THE GOAT')}</span>${miniCard(P[showId])}<b>${esc(pName(P[showId]))}</b><span class="muted">${esc(P[showId].peak)}${P[showId].max?`, ${P[showId].pts}/${P[showId].max} ${T('ptsShort')}`:''}, ${T('rl_'+GK)} ${fmtR(P[showId].hl)}</span>${titlesOf(P[showId])?`<span class="goat-wc">🏆 ${esc(titlesOf(P[showId]))}</span>`:''}<span class="goat-c">${T('goatChance',Math.round(chanceOf(showId)*100))}</span></div></div>`:''}
+  ${g.cardNo===1&&flipLeft>0&&g.phase==='offer'?`<div class="flip" id="flip"><div><div class="coinw" style="--cf:var(--${g.first?'ct':'t'});--cb:var(--${g.first?'t':'ct'})"><i class="cshadow"></i><i class="cwave"></i><div class="coin"><i class="cf">${esc((g.names[g.first]||'?').trim().charAt(0).toUpperCase())}</i><i class="cb">${esc((g.names[1-g.first]||'?').trim().charAt(0).toUpperCase())}</i></div></div><h2>${T('firstOpen',nameC(g.first))}</h2><p class="muted">${T('thenAlt')}</p></div></div>`:''}`;
   if(g.cardNo===1&&flipLeft>0)setTimeout(()=>{const f=$('#flip');if(f)f.remove();},flipLeft+250);
   if(bump){const el=$('.price .amt');if(el)el.classList.add('bump');}
   if(reel)startReveal($('#stage'),showId,reelDelay);
@@ -2299,10 +2395,20 @@ function startReel(stage,id,delay){
   for(let i=0;i<T+4;i++)ids.push(i===T?id:pool[Math.floor(Math.random()*pool.length)].id);
   track.innerHTML=ids.map(i=>miniCard(P[i])).join('');
   const W=104,GAP=8,x=reel.clientWidth/2-(GAP+T*(W+GAP)+W/2)+(Math.random()*2-1)*W*.3;
-  const done=()=>{if(!stage.isConnected)return;track.children[T].classList.add('hitc');
-    setTimeout(()=>{if(!stage.isConnected)return;stage.classList.remove('reeling');card.classList.add('land');},140);};
+  reel.classList.add(...rcls(P[id]).split(' '));
+  const beam=document.createElement('i');beam.className='beam';reel.appendChild(beam);
+  const done=()=>{if(!stage.isConnected)return;track.children[T].classList.add('hitc');reel.classList.add('won');
+    setTimeout(()=>{if(!stage.isConnected)return;stage.classList.remove('reeling');card.classList.add('land');landFx(stage,P[id]);},200);};
   if(!track.animate){done();return;}
-  const an=track.animate([{transform:'translateX(0)'},{transform:`translateX(${x}px)`}],{duration:REVEAL_MS-220,delay,easing:'cubic-bezier(.1,.6,.13,1)',fill:'forwards'});
+  const dur=REVEAL_MS-280;
+  const an=track.animate([{transform:'translateX(0)'},{transform:`translateX(${x}px)`}],{duration:dur,delay,easing:'cubic-bezier(.1,.6,.13,1)',fill:'forwards'});
+  track.animate([{filter:'blur(2.5px)'},{filter:'blur(2.5px)',offset:.3},{filter:'blur(0px)'}],{duration:dur*.8,delay,fill:'both'});
+  const mk=reel.querySelector('.marker'),cx=reel.clientWidth/2;let last=-1;
+  const tick=()=>{if(!stage.isConnected||an.playState==='finished')return;
+    const m=new DOMMatrixReadOnly(getComputedStyle(track).transform),k=Math.floor((cx-m.m41-8+GAP/2)/(W+GAP));
+    if(k!==last&&last>=0&&mk.animate)mk.animate([{transform:'scaleY(1.14)',filter:'brightness(1.9)'},{transform:'none',filter:'none'}],{duration:130,easing:'ease-out'});
+    last=k;requestAnimationFrame(tick);};
+  requestAnimationFrame(tick);
   an.onfinish=done;
 }
 function updateTimer(){
@@ -2412,12 +2518,23 @@ function finishMatch(){
 }
 function confetti(){
   if(reduceMotion())return;
-  const box=document.createElement('div');box.className='confetti';box.setAttribute('aria-hidden','true');
-  const cols=['#4B69FF','#8847FF','#D32CE6','#EB4B4B','#E4AE39','#3FD38F','#F0A93E','#5A93F2'];
-  for(let i=0;i<70;i++){const c=document.createElement('i');
-    c.style.cssText=`left:${42+Math.random()*16}%;background:${cols[i%cols.length]};--x:${((Math.random()*2-1)*50).toFixed(1)}vw;--y:${(55+Math.random()*45).toFixed(1)}vh;--r:${Math.round(Math.random()*900-450)}deg;--d:${(1.4+Math.random()*1.1).toFixed(2)}s;--dl:${(Math.random()*.18).toFixed(2)}s`;
-    box.appendChild(c);}
-  document.body.appendChild(box);setTimeout(()=>box.remove(),3000);
+  const cv=document.createElement('canvas');cv.className='confetti';cv.setAttribute('aria-hidden','true');
+  const W=innerWidth,H=innerHeight,dpr=Math.min(2,window.devicePixelRatio||1);cv.width=W*dpr;cv.height=H*dpr;
+  const c=cv.getContext('2d');if(!c)return;c.scale(dpr,dpr);document.body.appendChild(cv);
+  const cols=['#4B69FF','#8847FF','#D32CE6','#EB4B4B','#E4AE39','#3FD38F','#F0A93E','#5A93F2','#ffffff'],ps=[];
+  const shoot=(x,y,ang,spread,n,v)=>{for(let i=0;i<n;i++){const a=ang+(Math.random()-.5)*spread,s=v*(.6+Math.random()*.55);
+    ps.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,r:Math.random()*6.28,vr:(Math.random()-.5)*.35,w:6+Math.random()*6,h:9+Math.random()*9,t:Math.random()*6.28,vt:.07+Math.random()*.16,col:cols[(Math.random()*cols.length)|0],round:Math.random()<.22});}};
+  const v=Math.sqrt(H)*.8;
+  shoot(-10,H*.9,-Math.PI*.36,.55,80,v);shoot(W+10,H*.9,-Math.PI*.64,.55,80,v);
+  let t0=0,prev=0,rained=false;
+  const step=now=>{if(!t0)t0=prev=now;const el=now-t0,f=Math.min(3,(now-prev)/16.7);prev=now;
+    if(!rained&&el>260){rained=true;for(let i=0;i<70;i++)ps.push({x:Math.random()*W,y:-20-Math.random()*H*.3,vx:(Math.random()-.5)*2,vy:2+Math.random()*2,r:Math.random()*6.28,vr:(Math.random()-.5)*.3,w:6+Math.random()*5,h:9+Math.random()*8,t:Math.random()*6.28,vt:.07+Math.random()*.15,col:cols[(Math.random()*cols.length)|0],round:Math.random()<.22});}
+    c.clearRect(0,0,W,H);c.globalAlpha=el>2700?Math.max(0,1-(el-2700)/700):1;
+    for(const p of ps){const d=Math.pow(.985,f);p.vx*=d;p.vy=p.vy*d+.3*f;if(p.vy>5.5)p.vy=5.5;p.x+=(p.vx+Math.sin(p.t)*.6)*f;p.y+=p.vy*f;p.r+=p.vr*f;p.t+=p.vt*f;
+      if(p.y>H+30)continue;c.save();c.translate(p.x,p.y);c.rotate(p.r);c.scale(1,Math.cos(p.t));c.fillStyle=p.col;
+      if(p.round){c.beginPath();c.arc(0,0,p.w/2,0,6.283);c.fill();}else c.fillRect(-p.w/2,-p.h/2,p.w,p.h);c.restore();}
+    if(el<3400&&cv.isConnected)requestAnimationFrame(step);else cv.remove();};
+  requestAnimationFrame(step);
 }
 function refreshAfter(){
   const el=$('#after');if(!el||!G||!G.res||!$('#half')||!$('#half').dataset.done)return;
@@ -2678,6 +2795,16 @@ function tipClick(e){   // touch: tap a player to open their card, tap anywhere 
 }
 document.addEventListener('pointerout',e=>{if(e.pointerType==='touch')return;const a=e.target.closest('[data-pid]');if(a&&a===TIP.a&&!a.contains(e.relatedTarget))hideTip();});
 document.addEventListener('pointerdown',e=>{TIP.pd={type:e.pointerType,at:Date.now()};},true);
+let TILT=null;   // the big card leans toward the mouse and its foil follows
+const untilt=()=>{if(TILT){['--rx','--ry','--mx','--my'].forEach(k=>TILT.style.removeProperty(k));TILT=null;}};
+document.addEventListener('pointermove',e=>{
+  if(e.pointerType!=='mouse')return;const c=e.target.closest&&e.target.closest('.stage .pcard');
+  if(c!==TILT)untilt();if(!c||reduceMotion())return;
+  const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;
+  c.style.setProperty('--rx',(-y*9).toFixed(2)+'deg');c.style.setProperty('--ry',(x*11).toFixed(2)+'deg');
+  c.style.setProperty('--mx',x.toFixed(3));c.style.setProperty('--my',y.toFixed(3));TILT=c;
+},{passive:true});
+document.addEventListener('pointerleave',untilt);
 document.addEventListener('focusin',e=>{   // keyboard focus opens it; a touch tap is handled by the click that follows
   if(TIP.pd&&TIP.pd.type!=='mouse'&&Date.now()-TIP.pd.at<800)return;
   const a=e.target.closest&&e.target.closest('[data-pid]');if(a)showTip(a);});
