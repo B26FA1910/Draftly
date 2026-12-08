@@ -8,10 +8,14 @@
   ],
   "durable_objects": {
     "bindings": [
-      { "name": "ROOMS", "class_name": "DraftRoom" }
+      { "name": "ROOMS", "class_name": "DraftlyRoom" }
     ]
   },
   "migrations": [
-    { "tag": "v1", "new_sqlite_classes": ["DraftRoom"] }
+    { "tag": "v1", "new_sqlite_classes": ["DraftRoom"] },
+    // v2 + v3: the rooms class and its namespace (draftly_DraftlyRoom) carry the Worker's name.
+    // Rooms keep no stored data, so dropping the old namespace loses nothing.
+    { "tag": "v2", "new_sqlite_classes": ["DraftlyRoom"] },
+    { "tag": "v3", "deleted_classes": ["DraftRoom"] }
   ]
 }

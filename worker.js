@@ -75,7 +75,7 @@ export default {
   },
 };
 
-export class DraftRoom extends DurableObject {
+export class DraftlyRoom extends DurableObject {
   async fetch(request) {
     const code = (new URL(request.url).searchParams.get("room") || "").toUpperCase();
     const max = code.startsWith("LB") ? MAX_LOBBY_PEERS : MAX_PEERS;
