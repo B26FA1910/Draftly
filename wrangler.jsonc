@@ -8,7 +8,9 @@
   ],
   "durable_objects": {
     "bindings": [
-      { "name": "ROOMS", "class_name": "DraftlyRoom" }
+      { "name": "ROOMS", "class_name": "DraftlyRoom" },
+      // Players' suggestions and 1-5 star ratings, kept in this object's own storage.
+      { "name": "FEEDBACK", "class_name": "DraftlyFeedback" }
     ]
   },
   "migrations": [
@@ -16,6 +18,8 @@
     // v2: rooms move to DraftlyRoom, so their namespace (draftly_DraftlyRoom) carries the Worker's name.
     { "tag": "v2", "new_sqlite_classes": ["DraftlyRoom"] },
     // v3: the old rooms namespace is removed. Rooms keep no stored data, so nothing is lost.
-    { "tag": "v3", "deleted_classes": ["DraftRoom"] }
+    { "tag": "v3", "deleted_classes": ["DraftRoom"] },
+    // v4: storage for players' suggestions and star ratings (see /admin).
+    { "tag": "v4", "new_sqlite_classes": ["DraftlyFeedback"] }
   ]
 }
