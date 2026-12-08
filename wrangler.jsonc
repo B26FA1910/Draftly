@@ -1,9 +1,9 @@
 {
-  "name": "20-draft",
+  "name": "draftly",
   "main": "worker.js",
   "compatibility_date": "2025-09-01",
   "rules": [
-    { "type": "Text", "globs": ["**/*.html"], "fallthrough": true },
+    { "type": "Text", "globs": ["**/*.html", "**/*.webmanifest"], "fallthrough": true },
     { "type": "Data", "globs": ["**/*.ico", "**/*.png"], "fallthrough": true }
   ],
   "durable_objects": {

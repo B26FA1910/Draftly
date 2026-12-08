@@ -3,12 +3,21 @@ import { DurableObject } from "cloudflare:workers";
 import html from "./index.html";
 import favicon from "./favicon.ico";
 import touchIcon from "./apple-touch-icon.png";
+import manifest from "./manifest.webmanifest";
+import icon192 from "./icon-192.png";
+import icon512 from "./icon-512.png";
+import iconMaskable from "./icon-maskable-512.png";
 
-// Tab and home-screen icons (Safari ignores the SVG icon in the page and asks for these).
+// Tab and home-screen icons (Safari ignores the SVG icon in the page and asks for these),
+// plus the web app manifest and its icons, so the game can be installed like an app.
 const ICONS = {
   "/favicon.ico": [favicon, "image/x-icon"],
   "/apple-touch-icon.png": [touchIcon, "image/png"],
   "/apple-touch-icon-precomposed.png": [touchIcon, "image/png"],
+  "/manifest.webmanifest": [manifest, "application/manifest+json; charset=utf-8"],
+  "/icon-192.png": [icon192, "image/png"],
+  "/icon-512.png": [icon512, "image/png"],
+  "/icon-maskable-512.png": [iconMaskable, "image/png"],
 };
 
 const MAX_PEERS = 4;
