@@ -27,6 +27,8 @@ self.addEventListener("activate", (e) => {
 const MAX_PEERS = 4;
 const MAX_LOBBY_PEERS = 64;   // public lobbies (codes starting with LB) are shared by everyone looking for a game
 const MAX_MSG_BYTES = 32768;
+const MAX_CHAT_CHARS = 200;   // longest chat message; the page has the same limit
+const CHAT_PER_WINDOW = 8, CHAT_WINDOW_MS = 10000;   // at most 8 chat messages per player every 10 seconds
 
 const GAME_KEYS = ["cs2", "f1", "fifa", "nba", "marvel", "anime", "beer", "food"];
 const MAX_FEEDBACK_CHARS = 1000;
@@ -140,10 +142,30 @@ export class DraftlyRoom extends DurableObject {
 
   async webSocketMessage(ws, message) {
     if (typeof message !== "string" || message.length > MAX_MSG_BYTES) return;
+    // Chat between the players: passed on only if short, rebuilt so nothing else rides along, and limited per player.
+    if (message.length < 2048 && message.includes('"t":"chat"')) {
+      message = this.chat(ws, message);
+      if (!message) return;
+    }
     for (const peer of this.ctx.getWebSockets()) {
       if (peer === ws) continue;
       try { peer.send(message); } catch (e) {}
     }
+  }
+
+  chat(ws, message) {
+    let d;
+    try { d = JSON.parse(message); } catch (e) { return null; }
+    if (!d || d.t !== "chat" || typeof d.m !== "string") return null;
+    const m = d.m.trim();
+    if (!m || m.length > MAX_CHAT_CHARS) return null;
+    const now = Date.now();
+    this.chatHits = this.chatHits || new WeakMap();
+    const hits = (this.chatHits.get(ws) || []).filter((t) => now - t < CHAT_WINDOW_MS);
+    if (hits.length >= CHAT_PER_WINDOW) return null;
+    hits.push(now);
+    this.chatHits.set(ws, hits);
+    return JSON.stringify({ t: "chat", pid: String(d.pid || "").slice(0, 40), code: String(d.code || "").slice(0, 8), id: String(d.id || "").slice(0, 24), m });
   }
 
   async webSocketClose(ws) {

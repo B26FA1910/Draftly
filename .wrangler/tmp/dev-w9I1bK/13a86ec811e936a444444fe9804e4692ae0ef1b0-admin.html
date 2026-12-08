@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Draftly · Санал ба үнэлгээ</title>
+<style>
+  :root{--bg:#0E121B;--panel:#151B27;--raise:#1D2534;--line:#28324A;--ink:#EEF1F7;--muted:#8E9AB2;--t:#F0A93E;--star:#F5C142;--bad:#EB4B4B}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  main{max-width:860px;margin:0 auto;padding:28px 16px 60px;display:flex;flex-direction:column;gap:22px}
+  h1{margin:0;font-size:26px}
+  h2{margin:0 0 10px;font-size:18px}
+  .muted{color:var(--muted)}
+  .card{background:var(--panel);border-radius:16px;padding:18px;box-shadow:inset 0 0 0 1px var(--line)}
+  form{display:flex;gap:10px;flex-wrap:wrap}
+  input,select{background:var(--bg);color:var(--ink);border:0;box-shadow:inset 0 0 0 1px var(--line);border-radius:10px;padding:11px 13px;font-size:16px}
+  input{flex:1;min-width:200px}
+  button{background:var(--t);color:#2a1700;border:0;border-radius:10px;padding:11px 18px;font-weight:700;font-size:15px;cursor:pointer}
+  button.ghost{background:transparent;color:var(--muted);box-shadow:inset 0 0 0 1px var(--line);padding:6px 12px;font-size:13px;font-weight:600}
+  .err{color:var(--bad)}
+  table{width:100%;border-collapse:collapse}
+  th,td{text-align:left;padding:9px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
+  th{font-size:13px;color:var(--muted);font-weight:600}
+  .num{font-variant-numeric:tabular-nums}
+  .stars{color:var(--star);letter-spacing:1px;white-space:nowrap}
+  .tw{overflow-x:auto}
+  td.c,th.c{text-align:center}
+  td.zero{color:var(--muted);opacity:.5}
+  .bd{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px;margin-top:16px}
+  .gb{background:var(--raise);border-radius:12px;padding:12px 14px}
+  .gb h3{margin:0 0 8px;font-size:15px;display:flex;justify-content:space-between;gap:8px}
+  .gb h3 span{color:var(--muted);font-weight:500;font-size:13px}
+  .br{display:grid;grid-template-columns:30px 1fr auto;gap:8px;align-items:center;font-size:13px;margin:4px 0}
+  .br .bar{height:10px;background:var(--bg);border-radius:5px;overflow:hidden}
+  .br .bar i{display:block;height:100%;background:var(--star);border-radius:5px}
+  .br .v{text-align:right;color:var(--muted);white-space:nowrap}
+  @media (max-width:600px){td.stars,th.sc{display:none}th,td{padding:8px 4px}}
+  .br .v b{color:var(--ink)}
+  .fb{display:flex;flex-direction:column;gap:6px;padding:14px 0;border-bottom:1px solid var(--line)}
+  .fb:last-child{border-bottom:0}
+  .fb .meta{display:flex;gap:10px;flex-wrap:wrap;align-items:center;font-size:13px;color:var(--muted)}
+  .fb .meta .tag{background:var(--raise);color:var(--ink);border-radius:6px;padding:1px 8px}
+  .fb .meta button{margin-left:auto}
+  .fb p{margin:0;white-space:pre-wrap;word-break:break-word}
+  .top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+</style>
+</head>
+<body>
+<main>
+  <div class="top"><h1>Draftly · Санал ба үнэлгээ</h1><button class="ghost" id="out" hidden>Гарах</button></div>
+  <section class="card" id="login">
+    <h2>Нууц үгээ оруулна уу</h2>
+    <p class="muted">Энэ хуудсыг зөвхөн та харна. Cloudflare дээр тохируулсан ADMIN_KEY нууц үгээ бичнэ үү.</p>
+    <form id="lf"><input id="key" type="password" autocomplete="current-password" placeholder="Нууц үг" required><button>Нэвтрэх</button></form>
+    <p class="err" id="lerr" hidden></p>
+  </section>
+  <div id="data" hidden>
+    <section class="card"><h2>Тоглоом бүрийн үнэлгээ</h2><div id="rt"></div></section>
+    <section class="card">
+      <div class="top"><h2 id="fbh">Санал хүсэлт</h2>
+        <select id="ff" aria-label="Тоглоомоор шүүх"><option value="">Бүх тоглоом</option></select></div>
+      <div id="fl"></div>
+    </section>
+  </div>
+</main>
+<script>
+const NAMES={cs2:'Counter-Strike',f1:'F1',fifa:'FIFA',nba:'NBA',marvel:'Marvel',anime:'Аниме',beer:'Шар айраг','':'Ерөнхий'};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let KEY=sessionStorage.getItem('draftlyKey')||'',DATA=null;
+for(const k of Object.keys(NAMES))if(k){const o=document.createElement('option');o.value=k;o.textContent=NAMES[k];$('#ff').appendChild(o);}
+async function api(path,body){
+  const r=await fetch(path,{method:'POST',headers:{'Authorization':'Bearer '+KEY,'content-type':'application/json'},body:JSON.stringify(body||{})});
+  const d=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error(d.error||String(r.status));
+  return d;
+}
+function showErr(m){const e=$('#lerr');e.textContent=m;e.hidden=false;}
+async function load(){
+  try{DATA=await api('/api/admin');}
+  catch(e){
+    $('#data').hidden=true;$('#login').hidden=false;$('#out').hidden=true;
+    if(e.message==='no-key')showErr('ADMIN_KEY нууц үг Cloudflare дээр тохируулагдаагүй байна.');
+    else if(e.message==='wrong-key'){sessionStorage.removeItem('draftlyKey');if(KEY)showErr('Нууц үг буруу байна.');}
+    else showErr('Ачаалж чадсангүй: '+e.message);
+    return;
+  }
+  sessionStorage.setItem('draftlyKey',KEY);
+  $('#login').hidden=true;$('#data').hidden=false;$('#out').hidden=false;$('#lerr').hidden=true;
+  draw();
+}
+function stars(v){const f=Math.round(v);return '★'.repeat(f)+'<span style="opacity:.25">'+'★'.repeat(5-f)+'</span>';}
+function draw(){
+  const by={};
+  for(const r of DATA.ratings){(by[r.game]=by[r.game]||[0,0,0,0,0])[r.stars-1]+=r.n;}
+  const rows=Object.keys(NAMES).filter(k=>k).map(k=>{const d=by[k]||[0,0,0,0,0],n=d.reduce((a,b)=>a+b,0),avg=n?d.reduce((a,c,i)=>a+c*(i+1),0)/n:0,mx=Math.max(1,...d);
+    return {k,n,avg,d,mx};}).sort((a,b)=>b.n-a.n||b.avg-a.avg);
+  const S=[5,4,3,2,1],rated=rows.filter(r=>r.n);
+  $('#rt').innerHTML=rated.length?`<div class="tw"><table><thead><tr><th>Тоглоом</th><th>Дундаж</th><th class="sc"></th><th class="c">Нийт</th>${S.map(i=>`<th class="c">${i}★</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>
+    <td>${esc(NAMES[r.k])}</td><td class="num"><b>${r.n?r.avg.toFixed(2):'–'}</b></td><td class="stars">${r.n?stars(r.avg):''}</td><td class="num c"><b>${r.n}</b></td>
+    ${S.map(i=>`<td class="num c${r.d[i-1]?'':' zero'}">${r.d[i-1]}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+    <div class="bd">${rated.map(r=>`<div class="gb"><h3>${esc(NAMES[r.k])}<span>${r.avg.toFixed(2)}★ · ${r.n} хүн</span></h3>
+      ${S.map(i=>{const c=r.d[i-1],pc=Math.round(c/r.n*100);return `<div class="br"><span>${i}★</span><span class="bar"><i style="width:${c/r.n*100}%"></i></span><span class="v"><b>${c}</b> хүн · ${pc}%</span></div>`;}).join('')}</div>`).join('')}</div>`
+    :'<p class="muted">Одоогоор үнэлгээ алга.</p>';
+  const f=$('#ff').value,list=DATA.feedback.filter(x=>!f||x.game===f);
+  $('#fbh').textContent=`Санал хүсэлт (${DATA.feedbackTotal})`;
+  $('#fl').innerHTML=list.length?list.map(x=>`<div class="fb"><div class="meta"><span class="tag">${esc(NAMES[x.game||''])}</span><span>${esc(x.name||'Нэргүй')}</span>
+    <span>${new Date(x.at).toLocaleString('mn-MN')}</span><button class="ghost" data-del="${x.id}">Устгах</button></div><p>${esc(x.text)}</p></div>`).join('')
+    :'<p class="muted">Одоогоор санал алга.</p>';
+}
+$('#lf').addEventListener('submit',e=>{e.preventDefault();KEY=$('#key').value;load();});
+$('#ff').addEventListener('change',draw);
+$('#out').addEventListener('click',()=>{KEY='';sessionStorage.removeItem('draftlyKey');$('#key').value='';load();});
+$('#fl').addEventListener('click',async e=>{const b=e.target.closest('[data-del]');if(!b)return;
+  b.disabled=true;try{await api('/api/admin/delete',{id:+b.dataset.del});await load();}catch(err){b.disabled=false;}});
+if(KEY)load();
+</script>
+</body>
+</html>
