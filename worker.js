@@ -147,12 +147,16 @@ export class DraftlyRoom extends DurableObject {
   async fetch(request) {
     const code = (new URL(request.url).searchParams.get("room") || "").toUpperCase();
     const max = code.startsWith("LB") ? MAX_LOBBY_PEERS : MAX_PEERS;
-    const open = this.ctx.getWebSockets();
-    if (open.length >= max) {
-      try { open[0].close(4000, "replaced"); } catch (e) {}
-    }
     const pair = new WebSocketPair();
     const [client, server] = Object.values(pair);
+    // A full room turns the newcomer away and keeps everyone already in it. The socket is accepted and
+    // closed at once with code 4001 (not refused with an HTTP error) so the page can tell "room full"
+    // apart from a network failure. It is never added to the room, so it is not counted or relayed to.
+    if (this.ctx.getWebSockets().length >= max) {
+      server.accept();
+      server.close(4001, "room full");
+      return new Response(null, { status: 101, webSocket: client });
+    }
     this.ctx.acceptWebSocket(server);
     return new Response(null, { status: 101, webSocket: client });
   }
