@@ -1031,8 +1031,6 @@ body::after{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;opac
   .hub .tiles .tile:last-child:nth-child(3n+1){grid-column:1/-1}
   .hub .tiles .tile:last-child:nth-child(3n+2){grid-column:span 2}
 }
-.hub .tiles .tile.tile{transition:transform .25s var(--out),box-shadow .25s,background .25s}
-@media (hover:hover){.hub .tiles .tile.tile:hover{transform:translateY(-3px)}}
 .acts.raise:has(>:nth-child(4)){grid-template-columns:repeat(4,1fr)}
 .acts.raise .btn{padding-inline:6px;white-space:nowrap}
 @media (max-width:360px){.acts.raise:has(>:nth-child(4)){grid-template-columns:1fr 1fr}}
@@ -1044,6 +1042,46 @@ body::after{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;opac
 .after .banner h2{color:color-mix(in srgb,var(--wc) 35%,var(--ink))}
 .after .banner .num{font:700 17px/1.2 var(--num);color:var(--ink);letter-spacing:.04em}
 @media (max-width:480px){.mgrid{gap:8px}.mgrid .rcol{padding:6px}.mgrid .rrow{gap:6px;padding:7px 2px}.mgrid .rrow .kd{font-size:12px;letter-spacing:-.02em}}
+/* Motion layer, Dec 8: soft, springy movement everywhere you touch. All of it is switched off by prefers-reduced-motion
+   (the global rule above), and the pointer tilt only runs with a mouse. */
+:root{--spring:cubic-bezier(.34,1.56,.64,1)}
+html{scroll-behavior:smooth}
+.wrap.enter{animation:enter2 .55s var(--out) both}
+@keyframes enter2{from{opacity:0;transform:translateY(14px) scale(.985);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
+/* buttons: springy press, a light sweep on hover, and a ripple where you tap */
+.btn,.mode,.hub .tiles .tile.tile{position:relative;overflow:hidden;isolation:isolate}
+.btn{transition:transform .35s var(--spring),filter .2s,box-shadow .3s,background .2s}
+@media (hover:hover){
+  .btn:not(:disabled):not(.ghost)::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+    background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.38) 50%,transparent 65%);transform:translateX(-120%)}
+  .btn:not(:disabled):not(.ghost):hover::before{transform:translateX(120%);transition:transform .7s var(--out)}
+  .btn:hover:not(:disabled){transform:translateY(-2px)}
+  .mode:hover{transform:translateX(4px)}
+}
+.btn:active:not(:disabled){transform:scale(.94);transition-duration:.1s}
+.mode{transition:box-shadow .25s,transform .35s var(--spring),background .25s}
+.mode:active{transform:scale(.97);transition-duration:.1s}
+.rip{position:absolute;left:var(--x);top:var(--y);width:var(--d);height:var(--d);margin:calc(var(--d)/-2) 0 0 calc(var(--d)/-2);border-radius:50%;
+  background:currentColor;opacity:.22;pointer-events:none;z-index:2;transform:scale(0);animation:rip .6s var(--out) forwards}
+@keyframes rip{to{transform:scale(1);opacity:0}}
+/* game-mode buttons and steps arrive one after another */
+.modes .mode{animation:rise .5s var(--out) both;animation-delay:calc(var(--n,0)*70ms + 120ms)}
+.modes .mode:nth-child(2){--n:1}.modes .mode:nth-child(3){--n:2}.modes .mode:nth-child(4){--n:3}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}}
+/* hub tiles: 3D tilt toward the mouse with a soft glare that follows it */
+@media (hover:hover) and (pointer:fine){
+  .hub .tiles .tile.tile{transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) translateY(var(--ty,0px));
+    transition:transform .5s var(--out),box-shadow .3s,background .3s;will-change:transform}
+  .hub .tiles .tile.tile:hover{transition:transform .12s linear,box-shadow .3s,background .3s}
+  .hub .tiles .tile.tile:active{transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) scale(.97)}
+  .hub .tiles .tile.tile>.glare{position:absolute;inset:0;z-index:0;pointer-events:none;opacity:0;transition:opacity .3s;
+    background:radial-gradient(380px circle at var(--mx,50%) var(--my,50%),rgba(255,255,255,.10),transparent 60%)}
+  .hub .tiles .tile.tile:hover>.glare{opacity:1}
+}
+/* sections further down the home page and guide float in as you scroll to them */
+@supports (animation-timeline:view()){
+  .hsteps li,.gsec{animation:rise linear both;animation-timeline:view();animation-range:entry 0% entry 40%}
+}
 </style>
 </head>
 <body>
@@ -3299,6 +3337,33 @@ setInterval(()=>{
   if(m)UI.netMode='private';   // an invite link carries a room code
   if(m&&myName()){UI.joinCode=m[1].toUpperCase();go('online');}else{if(m)UI.joinCode=m[1].toUpperCase();go('hub');}
   setTimeout(()=>{detectTransport();},0);
+})();
+
+/* Motion layer: tap ripples on buttons, and a 3D tilt with glare on the home-page game tiles. */
+(function(){
+  if(reduceMotion())return;
+  document.addEventListener('pointerdown',e=>{
+    const b=e.target.closest('.btn:not(:disabled),.mode,.hub .tiles .tile');if(!b)return;
+    const r=b.getBoundingClientRect(),d=Math.hypot(r.width,r.height)*2,s=document.createElement('span');
+    s.className='rip';s.setAttribute('aria-hidden','true');
+    s.style.cssText=`--x:${e.clientX-r.left}px;--y:${e.clientY-r.top}px;--d:${d}px`;
+    b.appendChild(s);s.addEventListener('animationend',()=>s.remove());
+  },{passive:true});
+  if(!matchMedia('(hover:hover) and (pointer:fine)').matches)return;
+  let raf=0;
+  document.addEventListener('pointermove',e=>{
+    const t=e.target.closest&&e.target.closest('.hub .tiles .tile');if(!t)return;
+    cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{
+      if(!t.querySelector(':scope>.glare'))t.insertAdjacentHTML('afterbegin','<i class="glare" aria-hidden="true"></i>');
+      const r=t.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height,k=t.matches(':first-child')?4:7;
+      t.style.setProperty('--ry',((x-.5)*k).toFixed(2)+'deg');t.style.setProperty('--rx',((.5-y)*k).toFixed(2)+'deg');
+      t.style.setProperty('--mx',(x*100).toFixed(1)+'%');t.style.setProperty('--my',(y*100).toFixed(1)+'%');
+    });
+  },{passive:true});
+  document.addEventListener('pointerout',e=>{
+    const t=e.target.closest&&e.target.closest('.hub .tiles .tile');
+    if(t&&!t.contains(e.relatedTarget)){t.style.removeProperty('--rx');t.style.removeProperty('--ry');}
+  },{passive:true});
 })();
 </script>
 </body>
