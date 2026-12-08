@@ -3,47 +3,24 @@ import { DurableObject } from "cloudflare:workers";
 import html from "./index.html";
 import favicon from "./favicon.ico";
 import touchIcon from "./apple-touch-icon.png";
-import manifest from "./manifest.webmanifest";
-import icon192 from "./icon-192.png";
-import icon512 from "./icon-512.png";
-import iconMaskable from "./icon-maskable-512.png";
 import adminHtml from "./admin.html";
 
-// Tab and home-screen icons (Safari ignores the SVG icon in the page and asks for these),
-// plus the web app manifest and its icons, so the game can be installed like an app.
+// Tab and home-screen icons (Safari ignores the SVG icon in the page and asks for these).
 const ICONS = {
   "/favicon.ico": [favicon, "image/x-icon"],
   "/apple-touch-icon.png": [touchIcon, "image/png"],
   "/apple-touch-icon-precomposed.png": [touchIcon, "image/png"],
-  "/manifest.webmanifest": [manifest, "application/manifest+json; charset=utf-8"],
-  "/icon-192.png": [icon192, "image/png"],
-  "/icon-512.png": [icon512, "image/png"],
-  "/icon-maskable-512.png": [iconMaskable, "image/png"],
 };
 
-// Service worker for the installed app. Pages always come from the network first, so a new version shows
-// up at once; the cached copy is used only when the network fails, so the game still opens offline
-// (online rooms need the network). Chrome shows its install button only when a service worker
-// handles fetches like this.
-const SW = `const CACHE = "draftly-v1";
-const CORE = ["/manifest.webmanifest", "/icon-192.png", "/icon-512.png", "/icon-maskable-512.png", "/apple-touch-icon.png", "/favicon.ico"];
-self.addEventListener("install", (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(CORE)).then(() => self.skipWaiting()));
-});
+// The game is no longer an installable app. Browsers that installed the old service worker
+// fetch this file again; it clears the old cache and removes itself.
+const SW = `self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", (e) => {
   e.waitUntil(caches.keys()
-    .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
-    .then(() => self.clients.claim()));
-});
-self.addEventListener("fetch", (e) => {
-  const req = e.request;
-  const url = new URL(req.url);
-  if (req.method !== "GET" || url.origin !== self.location.origin || url.pathname === "/ws") return;
-  const key = req.mode === "navigate" ? "/" : req;
-  e.respondWith(fetch(req).then((res) => {
-    if (res.ok) { const copy = res.clone(); e.waitUntil(caches.open(CACHE).then((c) => c.put(key, copy))); }
-    return res;
-  }).catch(() => caches.match(key, { ignoreSearch: true }).then((hit) => hit || Response.error())));
+    .then((keys) => Promise.all(keys.map((k) => caches.delete(k))))
+    .then(() => self.registration.unregister())
+    .then(() => self.clients.matchAll())
+    .then((cs) => cs.forEach((c) => c.navigate(c.url))));
 });
 `;
 
