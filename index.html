@@ -2765,10 +2765,10 @@ function wsTransport(code,onMsg,onStatus){
     try{ws=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+'/ws?room='+code);}catch(e){onStatus(false);return later();}
     ws.onopen=()=>{tries=0;onStatus(true);};
     ws.onmessage=e=>{let d;try{d=JSON.parse(e.data);}catch(_){return;}onMsg(d);};
-    ws.onclose=()=>{onStatus(false);if(!closed)later();};
+    ws.onclose=e=>{const full=e.code===4001;onStatus(false,full);if(!closed)later(full);};   // 4001: the server turned us away, room full
     ws.onerror=()=>{};
   }
-  function later(){setTimeout(()=>{if(!closed)open();},Math.min(5000,700*(++tries)));}
+  function later(slow){setTimeout(()=>{if(!closed)open();},slow?10000:Math.min(5000,700*(++tries)));}
   open();
   return {send(o){if(ws&&ws.readyState===1)ws.send(JSON.stringify(o));},close(){closed=true;try{ws.close();}catch(e){}}};
 }
@@ -2800,14 +2800,14 @@ function renderOnlineSetup(){
 async function netOpen(role,code){
   const name=myName()||T('player');NET.autoAt=0;
   if(!NET.public)pubStop();
-  Object.assign(NET,{role,code,name,team:role==='host'?0:1,opp:null,oppSeen:0,gr:false,ready:false,conn:false,lastSt:0,lastHi:0,pending:null,full:false,gotSt:0,openedAt:Date.now(),noHostShown:false,oppOn:false});
+  Object.assign(NET,{role,code,name,team:role==='host'?0:1,opp:null,oppSeen:0,gr:false,ready:false,conn:false,lastSt:0,lastHi:0,pending:null,full:false,srvFull:false,gotSt:0,openedAt:Date.now(),noHostShown:false,oppOn:false});
   G=null;
   try{NET.tr=NET.kind==='room'?await roomTransport(code,netMsg,netStatus):wsTransport(code,netMsg,netStatus);}
   catch(e){NET.tr=null;toast(T('connFail'));return;}
   if(NET.public&&role==='guest')NET.ready=true;   // public rooms: the guest is ready on arrival
   go('lobby');
 }
-function netStatus(c){const was=NET.conn;NET.conn=c;if(c&&!was){NET.lastHi=0;NET.lastSt=0;}refreshNet();}
+function netStatus(c,full){const was=NET.conn;NET.conn=c;if(full)NET.srvFull=true;else if(c)NET.srvFull=false;if(c&&!was){NET.lastHi=0;NET.lastSt=0;}refreshNet();}
 function netLeave(){pubStop();NET.public=false;NET.autoAt=0;if(NET.tr)NET.tr.close();NET.tr=null;NET.role=null;G=null;go('home');}
 function oppStatus(){
   if(!NET.tr)return '';if(!NET.conn)return `<span style="color:var(--loss)">${T('connLost')}</span>`;if(!NET.opp)return '';
@@ -2887,7 +2887,7 @@ function renderLobby(){
   const noHost=!host&&!NET.gotSt&&Date.now()-NET.openedAt>6000;
   const link=NET.kind==='ws'?location.origin+location.pathname+'#room-'+NET.code:'';
   let main;
-  if(NET.full)main=`<div class="notice">${T('roomFull')}</div>`;
+  if(NET.full||NET.srvFull)main=`<div class="notice">${T('roomFull')}</div>`;
   else if(noHost)main=`<div class="notice">${T('noRoom',esc(NET.code))}</div>`;
   else{
     const gReady=host?NET.gr:NET.ready;
