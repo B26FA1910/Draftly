@@ -408,6 +408,104 @@ body[data-side="0"] .aura .a,body[data-side="1"] .aura .b,body[data-side="n"] .a
 .nbaseg button{font:800 15px/1 var(--num)}
 @media (min-width:900px){.hub{display:block}.tiles{grid-template-columns:repeat(3,1fr)}.tile:first-child{grid-column:span 2;min-height:118px}
   .hub .me{max-width:520px;margin:0 auto}.hub .tiles{margin-top:40px}.hub .hubhero{padding-top:40px;margin-bottom:6px}}
+/* ================= front page (hub) =================
+   A floating fan of top cards from five games, the brand with a slow sheen, a stats row and the name box;
+   then the game tiles rising in one after another, and three steps on how a draft works. */
+.hub .hubhero{position:relative;isolation:isolate;padding-top:14px;gap:16px}
+.hub{overflow-x:clip}
+.hglow{position:absolute;left:0;right:0;top:-40px;height:480px;z-index:-1;pointer-events:none;overflow:hidden}
+.hglow i{position:absolute;width:62%;height:78%;border-radius:50%;animation:hdrift 16s ease-in-out infinite alternate}
+.hglow i:first-child{left:2%;top:0;background:radial-gradient(closest-side,color-mix(in srgb,var(--t) 34%,transparent),transparent)}
+.hglow i+i{right:2%;top:12%;background:radial-gradient(closest-side,color-mix(in srgb,var(--ct) 34%,transparent),transparent);animation-delay:-8s}
+@keyframes hdrift{to{transform:translate(10%,8%) scale(1.12)}}
+.hcopy{display:flex;flex-direction:column;align-items:center;gap:12px;width:100%}
+.hub .hubhero h1{font-size:clamp(46px,14vw,88px)}
+.bword{padding:.08em .1em .32em;margin:0 -.1em;background:linear-gradient(100deg,var(--ink) 42%,color-mix(in srgb,var(--t) 55%,#fff) 50%,var(--ink) 58%);background-size:300% 100%;background-position:100% 0;
+  -webkit-background-clip:text;background-clip:text;color:transparent;animation:bshine 7s ease-in-out 1.2s infinite}
+@keyframes bshine{0%,55%{background-position:100% 0}100%{background-position:0 0}}
+.hstats{list-style:none;display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.hstats li{display:inline-flex;align-items:baseline;gap:6px;padding:7px 13px;border-radius:999px;font-size:13px;font-weight:600;color:var(--muted);
+  background:color-mix(in srgb,var(--panel) 78%,transparent);box-shadow:inset 0 0 0 1px var(--line);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.hstats b{font:800 14px/1 var(--num);color:var(--t)}
+.hstats li:nth-child(2) b{color:var(--money)}.hstats li:nth-child(3) b{color:var(--ct)}
+.hub .namebox{width:100%;text-align:left;background:color-mix(in srgb,var(--panel) 84%,transparent);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.nmrow{position:relative}
+.nmrow .nmic{position:absolute;left:14px;top:50%;width:20px;height:20px;margin-top:-10px;color:var(--muted);pointer-events:none}
+.nmrow .nmic svg{display:block;width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round}
+.hub .namebox input{padding-left:44px;border-radius:999px}
+.hub .namebox input:focus{box-shadow:inset 0 0 0 2px var(--t),0 0 0 5px color-mix(in srgb,var(--t) 20%,transparent)}
+/* the card fan */
+.showcase{order:-1;position:relative;width:100%;height:208px;--px:0;--py:0}
+.sc{position:absolute;left:50%;top:12px;width:104px;height:148px;margin-left:-52px;padding:0;border-radius:16px;z-index:var(--z,1);
+  transform:translate(var(--x),var(--y)) rotate(var(--r));translate:calc(var(--px)*var(--dz)*1px) calc(var(--py)*var(--dz)*1px);
+  transition:translate .6s var(--out),scale .25s var(--out);animation:scIn .9s var(--out) var(--dl) backwards}
+.sc:hover,.sc:focus-visible{scale:1.08;z-index:6}
+@keyframes scIn{from{opacity:0;translate:0 60px;scale:.6}}
+.sci{position:absolute;inset:0;border-radius:inherit;overflow:hidden;display:flex;flex-direction:column;
+  background:linear-gradient(180deg,color-mix(in srgb,var(--gc) 34%,#1a2131),#10151f 72%);
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--gc) 60%,transparent),0 22px 40px -18px rgba(0,0,0,.9),0 0 36px -12px var(--gc);
+  animation:bob 5.5s ease-in-out var(--bd) infinite}
+.sci::before{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;z-index:3;background:var(--gc)}
+.sci::after{content:"";position:absolute;inset:-30%;z-index:2;pointer-events:none;background:linear-gradient(110deg,transparent 42%,rgba(255,255,255,.24) 50%,transparent 58%);transform:translateX(-70%);animation:scShine 7s ease-in-out calc(var(--bd) + 2s) infinite}
+@keyframes bob{50%{transform:translateY(-8px)}}
+@keyframes scShine{0%,72%{transform:translateX(-70%)}100%{transform:translateX(70%)}}
+.sc .ph{position:relative;flex:1;min-height:0;background:radial-gradient(80% 70% at 50% 30%,color-mix(in srgb,var(--gc) 42%,transparent),transparent)}
+.sc .ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 18%}
+.sc.bev .ph img{object-fit:contain;padding:12px 12px 0;filter:drop-shadow(0 8px 10px rgba(0,0,0,.5))}
+.sc .ph::after{content:"";position:absolute;left:0;right:0;bottom:0;height:42%;background:linear-gradient(transparent,#10151f)}
+.sc .scr{position:absolute;left:7px;top:7px;z-index:1;padding:3px 5px 2px;border-radius:7px;font:800 14px/1 var(--num);color:#fff;background:rgba(8,11,18,.62);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--gc) 55%,transparent);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+.sc .sct{position:relative;padding:3px 7px 10px;display:flex;flex-direction:column;gap:3px;text-align:center}
+.sc .sct b{font:700 11px/1.15 var(--num);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#EDF1F8}
+.sc .sct small{font-size:9px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:color-mix(in srgb,var(--gc) 75%,#fff)}
+.sc:not(:nth-child(3)) .sct b{font-size:10px}
+.sc:nth-child(-n+2) .sct{text-align:left;align-items:flex-start}
+.sc:nth-child(n+4) .sct{text-align:right;align-items:flex-end}.sc:nth-child(n+4) .scr{left:auto;right:7px}
+.sc:nth-child(1){--x:-136px;--y:46px;--r:-13deg;--dz:6;--dl:.3s;--bd:-1s}
+.sc:nth-child(2){--x:-70px;--y:12px;--r:-7deg;--dz:10;--z:2;--dl:.18s;--bd:-2.6s}
+.sc:nth-child(3){--x:0px;--y:0px;--r:0deg;--dz:16;--z:3;--dl:.06s;--bd:0s}
+.sc:nth-child(4){--x:70px;--y:12px;--r:7deg;--dz:10;--z:2;--dl:.24s;--bd:-3.7s}
+.sc:nth-child(5){--x:136px;--y:46px;--r:13deg;--dz:6;--dl:.36s;--bd:-4.6s}
+@media (max-width:400px){.showcase{height:190px}.sc{top:8px;scale:.88}.sc:hover,.sc:focus-visible{scale:.95}.sc:nth-child(1){--x:max(-132px,-34vw)}.sc:nth-child(2){--x:max(-70px,-18vw)}.sc:nth-child(4){--x:min(70px,18vw)}.sc:nth-child(5){--x:min(132px,34vw)}.sc:not(:nth-child(3)) .sct{padding:3px 5px 9px}}
+/* section headings, tiles, steps */
+.sechd{display:flex;align-items:center;gap:12px;margin:12px 0 0;font:700 12px/1 var(--body);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.sechd::before,.sechd::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--line))}
+.sechd::after{background:linear-gradient(-90deg,transparent,var(--line))}
+.hub .tiles{margin-top:0}
+.hub .tile{animation:tileIn .6s var(--out) calc(var(--i,0)*60ms + 150ms) backwards;transition:transform .15s var(--out),box-shadow .25s,translate .3s var(--out)}
+@keyframes tileIn{from{opacity:0;translate:0 24px}}
+.hub .tile::before{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.11) 50%,transparent 65%);transform:translateX(-110%);transition:transform .8s var(--out)}
+@media (hover:hover){.hub .tile:hover{translate:0 -4px;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--acc) 75%,transparent),0 20px 40px -22px var(--acc)}.hub .tile:hover::before{transform:translateX(110%)}}
+.hub .tile[data-g]::after{opacity:.95}
+.hub .tile[data-g="anime"] .ticon,.hub .tile[data-g="marvel"] .ticon{opacity:.95}
+.hsteps{display:flex;flex-direction:column;gap:12px;margin-top:8px}
+.hsteps ol{list-style:none;display:grid;gap:10px}
+.hsteps li{position:relative;padding:14px 14px 14px 58px;border-radius:16px;background:color-mix(in srgb,var(--panel) 88%,transparent);box-shadow:inset 0 0 0 1px var(--line)}
+.hsteps .sn{position:absolute;left:14px;top:14px;width:30px;height:30px;border-radius:10px;display:grid;place-items:center;font:800 14px/1 var(--num);color:#2a1700;background:linear-gradient(135deg,var(--t),#ffd58a)}
+.hsteps li:nth-child(2) .sn{color:#03261a;background:linear-gradient(135deg,var(--money),#a8f3d1)}
+.hsteps li:nth-child(3) .sn{color:#03162f;background:linear-gradient(135deg,var(--ct),#a9c8ff)}
+.hsteps b{display:block;font:800 16px/1.2 var(--display)}
+.hsteps small{display:block;margin-top:3px;font-size:13px;line-height:1.4;color:var(--muted)}
+@media (min-width:700px){.hsteps ol{grid-template-columns:repeat(3,1fr)}}
+@media (min-width:900px){
+  .hub .hubhero{display:grid;grid-template-columns:1fr 1.1fr;align-items:center;gap:24px;text-align:left;padding-top:30px;margin-bottom:0}
+  .hub .hcopy{align-items:flex-start}
+  .hub .hcopy .lede{font-size:18px;max-width:36ch}
+  .hub .hstats{justify-content:flex-start}
+  .hub .hcopy .namebox{margin:6px 0 0;max-width:440px}
+  .showcase{order:2;height:350px}
+  .sc{top:44px;width:150px;height:212px;margin-left:-75px;border-radius:20px}
+  .sc .scr{font-size:19px;left:10px;top:10px;padding:4px 7px 3px;border-radius:9px}.sc:nth-child(n+4) .scr{left:auto;right:10px}.sc .sct{padding:4px 10px 12px}.sc .sct b{font-size:15px}.sc:not(:nth-child(3)) .sct b{font-size:12.5px}.sc .sct small{font-size:10.5px}
+  .sc:nth-child(1){--x:-218px;--y:46px}.sc:nth-child(2){--x:-112px;--y:14px}.sc:nth-child(4){--x:112px;--y:14px}.sc:nth-child(5){--x:218px;--y:46px}
+  .hglow{top:-60px;height:560px}
+  .sechd{margin-top:22px}
+}
+[data-theme="light"] .hglow i:first-child{background:radial-gradient(closest-side,color-mix(in srgb,var(--t) 26%,transparent),transparent)}
+[data-theme="light"] .hglow i+i{background:radial-gradient(closest-side,color-mix(in srgb,var(--ct) 22%,transparent),transparent)}
+[data-theme="light"] .sci{background:linear-gradient(180deg,color-mix(in srgb,var(--gc) 26%,#fff),#fff 72%);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--gc) 50%,transparent),0 20px 34px -18px rgba(21,27,39,.5),0 0 30px -14px var(--gc)}
+[data-theme="light"] .sc .ph::after{background:linear-gradient(transparent,#fff)}
+[data-theme="light"] .sc .sct b{color:var(--ink)}
+[data-theme="light"] .sc .sct small{color:color-mix(in srgb,var(--gc) 80%,#000)}
+[data-theme="light"] .hub .tile::before{background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.7) 50%,transparent 65%)}
 /* other-game match feed */
 .feed2 .dl2{font-size:13.5px;padding:4px 2px;border-bottom:1px solid var(--line);animation:slidein .25s var(--out)}
 .feed2 .dl2:first-child{font-weight:600}
@@ -1037,7 +1135,7 @@ mn:{
   trackRuleF1:n=>`Draft дуусмагц ${n} замаас уралдах зам санамсаргүйгээр сонгогдоно. Тойргийн тоо жинхэнэ уралдааных шиг: Монако 78, Спа 44 гэх мэт.`,dropChance:p=>`гарах магадлал ${p}%`,rareRule:names=>`Ховор карт: ${names}. Хаалтанд draft-д гарч ирэх магадлалыг бичсэн.`,noneFound:'Ийм тамирчин олдсонгүй',
   quitQ:'Тоглоомоос гарах уу?',quitSub:'Энэ draft дуусахгүй, ялалт ялагдал бүртгэгдэхгүй.',keep:'Үргэлжлүүлэх',
   code4:'4 тэмдэгттэй код оруулна уу',copied:'Холбоос хуулагдлаа',lang:'Хэл',
-  hubLede:'Тоглоомоо сонгоод $20-оор багаа цуглуул.',chooseGame:'Тоглоом сонгох',gameL:'Тоглоом',format:'Формат',
+  hubLede:'Тоглоомоо сонгоод $20-оор багаа цуглуул.',hsGames:'тоглоом',hsCards:'карт',hsOnline:'онлайн',howTitle:'Хэрхэн тоглох вэ',howSteps:[['Сонго','Тоглоомоо сонгоод компьютер, найз эсвэл онлайнаар тогло.'],['Дуудлага хий','$20-оороо ээлжлэн карт нээж, үнэ өсгөж булаацалд.'],['Ял','Бүрдүүлсэн багууд чинь тоглолтоор тулж, ялагч тодорно.']],chooseGame:'Тоглоом сонгох',gameL:'Тоглоом',format:'Формат',
   g_cs2:'Counter-Strike',g_f1:'F1',g_nba:'NBA',g_fifa:'FIFA',g_food:'Монгол хоол',g_beer:'Шар айраг',g_anime:'Аниме',g_marvel:'Marvel',
   gsub_cs2:n=>`${n} тамирчин, 5v5, HLTV rating`,gsub_f1:()=>`${F1_DATA.length*2} нисгэгч, ${F1_DATA.length} машин, хүн бүр 2+2`,gsub_nba:n=>`${n} тоглогч, 3x3 ба 5x5, NBA 2K27`,
   gsub_fifa:n=>`${n} тоглогч, 5v5, EA FC 27`,gsub_food:n=>`${n} хоол, 5v5, шүүгчид шийднэ`,gsub_beer:n=>`${n} шар айраг, 5v5, сохор амталгаа`,gsub_anime:n=>`${n} дүр, 5v5 тулаан`,gsub_marvel:n=>`${n} баатар, 5v5 тулаан`,
@@ -1156,7 +1254,7 @@ en:{
   trackRuleF1:n=>`When the draft ends, the circuit is drawn at random from ${n}. Lap counts match the real race: 78 at Monaco, 44 at Spa and so on.`,dropChance:p=>`drop chance ${p}%`,rareRule:names=>`Rare cards: ${names}. The share of drafts each one shows up in is in brackets.`,noneFound:'No players found',
   quitQ:'Quit the game?',quitSub:'This draft will not finish and will not count as a win or loss.',keep:'Keep playing',
   code4:'Enter a 4-character code',copied:'Link copied',lang:'Language',
-  hubLede:'Pick a game and build your team with $20.',chooseGame:'Choose a game',gameL:'Game',format:'Format',
+  hubLede:'Pick a game and build your team with $20.',hsGames:'games',hsCards:'cards',hsOnline:'online',howTitle:'How it works',howSteps:[['Pick','Choose a game and play the computer, a friend or someone online.'],['Bid','Take turns opening cards and outbid each other with your $20.'],['Win','Your teams face off in a match and a winner is decided.']],chooseGame:'Choose a game',gameL:'Game',format:'Format',
   g_cs2:'Counter-Strike',g_f1:'F1',g_nba:'NBA',g_fifa:'FIFA',g_food:'Mongolian food',g_beer:'Beer',g_anime:'Anime',g_marvel:'Marvel',
   gsub_cs2:n=>`${n} pros, 5v5, HLTV rating`,gsub_f1:()=>`${F1_DATA.length*2} drivers, ${F1_DATA.length} cars, 2 + 2 each`,gsub_nba:n=>`${n} players, 3x3 and 5x5, NBA 2K27`,
   gsub_fifa:n=>`${n} players, 5v5, EA FC 27`,gsub_food:n=>`${n} dishes, 5v5, judged`,gsub_beer:n=>`${n} beers, 5v5, blind tasting`,gsub_anime:n=>`${n} characters, 5v5 battles`,gsub_marvel:n=>`${n} heroes, 5v5 battles`,
@@ -2214,14 +2312,31 @@ const ANIME_LOGOS=['data:image/webp;base64,UklGRmgGAABXRUJQVlA4IFwGAADwHACdASqQA
 const ticonHtml=k=>(k==='beer'||k==='food')&&PHOTOS[k]?`<span class="ticon blogo">${Object.values(PHOTOS[k]).map((u,i)=>`<img src="${u}" alt=""${i?'':' class="on"'}>`).join('')}</span>`:k==='anime'?`<span class="ticon alogo">${ANIME_LOGOS.map((u,i)=>`<img src="${u}" alt=""${i?'':' class="on"'}>`).join('')}</span>`:k==='marvel'?`<span class="ticon mlogo"><img src="data:image/png;base64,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" alt=""></span>`:`<span class="ticon">${ICON[k]}</span>`;
 setInterval(()=>{document.querySelectorAll('.ticon.alogo,.ticon.blogo').forEach(b=>{const im=b.querySelectorAll('img');if(!im.length)return;let i=[...im].findIndex(x=>x.classList.contains('on'));if(i<0)i=0;im[i].classList.remove('on');im[(i+1)%im.length].classList.add('on');});},2000);
 ANIME_LOGOS.forEach((u,i)=>{const im=new Image();im.onload=()=>{try{const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;const x=c.getContext('2d');x.drawImage(im,0,0);const d=x.getImageData(0,0,c.width,c.height),p=d.data;for(let j=0;j<p.length;j+=4){const a=Math.max(255-p[j],255-p[j+1],255-p[j+2])/255;if(a<.06){p[j+3]=0;continue;}for(let q=0;q<3;q++)p[j+q]=(p[j+q]-255*(1-a))/a;p[j+3]=Math.round(a*255);}x.putImageData(d,0,0);const nu=c.toDataURL('image/png');ANIME_LOGOS[i]=nu;document.querySelectorAll('.ticon.alogo img:nth-child('+(i+1)+')').forEach(e=>e.src=nu);}catch(e){}};im.src=u;});
+// Front-page card fan: the best card that has a photo from five games; a tap opens that game.
+const HUB_ACC={cs2:'#efb144',f1:'#ff1e00',marvel:'#ed1d24'};
+function hubShowcase(){
+  return ['food','f1','cs2','marvel','beer'].map(k=>{const g=GAMES[k],ph=PHOTOS[k]||{};
+    const p=g.P.filter(q=>!q.special&&q.ty!=='car'&&ph[q.nick]).sort((a,b)=>b.hc-a.hc)[0];if(!p)return '';
+    const r=(+p.hl).toFixed(g.dec),nm=p.en&&LANG()==='en'?p.en:p.nick,gn=T('g_'+k);
+    return `<button class="sc${k==='beer'?' bev':''}" data-act="game" data-g="${k}" style="--gc:${HUB_ACC[k]||g.acc}" aria-label="${esc(gn)}: ${esc(nm)}, ${r}">`+
+      `<span class="sci"><span class="ph"><img src="${ph[p.nick]}" alt="" decoding="async"></span><span class="scr num">${r}</span><span class="sct"><b>${esc(nm)}</b><small>${esc(gn)}</small></span></span></button>`;}).join('');
+}
 function renderHub(){
-  const n=myName();
+  const n=myName(),cards=GAME_KEYS.reduce((a,k)=>a+GAMES[k].P.filter(p=>!p.special).length,0);
   $('#app').innerHTML=`<main class="wrap wide hub">
-    <header class="hero hubhero"><h1 class="brand">${LOGO}Draftly</h1><p class="lede">${T('hubLede')}</p></header>
-    <section class="me"><label for="pname" class="lbl">${T('yourName')}</label>
-      <input id="pname" maxlength="16" value="${esc(n)}" placeholder="${T('namePh')}" autocomplete="off"></section>
-    <nav class="tiles" aria-label="${T('chooseGame')}">${GAME_KEYS.map(k=>`<button class="tile" data-act="game" data-g="${k}" style="--acc:${GAMES[k].acc}">
+    <header class="hero hubhero"><div class="hglow" aria-hidden="true"><i></i><i></i></div>
+      <div class="showcase" id="showcase">${hubShowcase()}</div>
+      <div class="hcopy"><h1 class="brand">${LOGO}<span class="bword">Draftly</span></h1><p class="lede">${T('hubLede')}</p>
+        <ul class="hstats"><li><b>${GAME_KEYS.length}</b>${T('hsGames')}</li><li><b>${cards}</b>${T('hsCards')}</li><li><b>1v1</b>${T('hsOnline')}</li></ul>
+        <section class="me namebox"><label for="pname" class="lbl">${T('yourName')}</label>
+          <div class="nmrow"><span class="nmic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="4"/><path d="M4.5 20.5c.8-4 3.8-6 7.5-6s6.7 2 7.5 6"/></svg></span>
+          <input id="pname" maxlength="16" value="${esc(n)}" placeholder="${T('namePh')}" autocomplete="off"></div></section></div>
+    </header>
+    <h2 class="sechd">${T('chooseGame')}</h2>
+    <nav class="tiles" aria-label="${T('chooseGame')}">${GAME_KEYS.map((k,i)=>`<button class="tile" data-act="game" data-g="${k}" style="--acc:${GAMES[k].acc};--i:${i}">
       ${ticonHtml(k)}<span class="tt"><b>${T('g_'+k)}</b><small>${T('gsub_'+k,GAMES[k].P.filter(p=>!p.special).length)}</small></span></button>`).join('')}</nav>
+    <section class="hsteps" aria-labelledby="howt"><h2 class="sechd" id="howt">${T('howTitle')}</h2>
+      <ol>${T('howSteps').map(([t,d],i)=>`<li><span class="sn">${i+1}</span><b>${esc(t)}</b><small>${esc(d)}</small></li>`).join('')}</ol></section>
   </main>`;
 }
 function renderHome(){
@@ -2834,6 +2949,10 @@ document.addEventListener('pointermove',e=>{
   c.style.setProperty('--mx',x.toFixed(3));c.style.setProperty('--my',y.toFixed(3));TILT=c;
 },{passive:true});
 document.addEventListener('pointerleave',untilt);
+document.addEventListener('pointermove',e=>{   // front page: the card fan drifts against the mouse, nearer cards more
+  if(e.pointerType!=='mouse'||SCREEN!=='hub'||reduceMotion())return;const s=$('#showcase');if(!s)return;
+  const r=s.getBoundingClientRect();s.style.setProperty('--px',((e.clientX-r.left-r.width/2)/innerWidth*-2).toFixed(3));s.style.setProperty('--py',((e.clientY-r.top-r.height/2)/innerHeight*-2).toFixed(3));
+},{passive:true});
 document.addEventListener('focusin',e=>{   // keyboard focus opens it; a touch tap is handled by the click that follows
   if(TIP.pd&&TIP.pd.type!=='mouse'&&Date.now()-TIP.pd.at<800)return;
   const a=e.target.closest&&e.target.closest('[data-pid]');if(a)showTip(a);});
