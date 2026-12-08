@@ -1117,6 +1117,7 @@ const I18N={
 mn:{
   fbBtn:'💬 Санал илгээх',fbT:'Санал хүсэлт',fbSub:'Юуг засвал, нэмбэл илүү гоё болох вэ? Санаа, алдаа, юу ч байсан бичээрэй.',fbPh:'Таны санал...',fbGame:'Аль тоглоомын тухай',fbAll:'Ерөнхий',
   fbSend:'Илгээх',fbThanks:'Баярлалаа! Таны санал хүрлээ.',fbEmpty:'Эхлээд саналаа бичнэ үү',fbFail:'Илгээж чадсангүй. Дахин оролдоно уу.',fbSlow:'Хэт олон удаа илгээлээ. Хэсэг хүлээгээд дахин оролдоно уу.',fbNo:'Энд санал илгээх боломжгүй байна.',
+  askT:'Тоглоом таалагдсан уу?',askSub:'Од өгөөд, юуг сайжруулбал зүгээрийг бичээрэй. Заавал биш.',later:'Дараа',askNeed:'Од сонгох эсвэл санал бичнэ үү',
   rateQ:'Энэ тоглоомд хэдэн од өгөх вэ?',rateThx:n=>`Баярлалаа! Та ${n}★ өгсөн. Солих бол дахин дарна уу.`,rateA:n=>`${n} од`,cancel:'Болих',
   easy:'Хялбар',mid:'Дунд',hard:'Хэцүү',
   lede:n=>`Counter-Strike-ийн ${n} тамирчнаас $20-оор 5 хүнтэй баг цуглуулж, 13 раунд тоглуул.`,
@@ -1239,6 +1240,7 @@ mn:{
 en:{
   fbBtn:'💬 Send feedback',fbT:'Feedback',fbSub:'What would make it better? Ideas, bugs, anything at all.',fbPh:'Your suggestion...',fbGame:'Which game is it about',fbAll:'General',
   fbSend:'Send',fbThanks:'Thanks! Your feedback was sent.',fbEmpty:'Write your suggestion first',fbFail:'Could not send. Please try again.',fbSlow:'Too many sends. Please wait a bit and try again.',fbNo:'Feedback cannot be sent from here.',
+  askT:'Did you enjoy the game?',askSub:'Give it stars and tell us what could be better. Optional.',later:'Later',askNeed:'Pick stars or write something',
   rateQ:'How many stars would you give this game?',rateThx:n=>`Thanks! You gave ${n}★. Tap again to change it.`,rateA:n=>`${n} stars`,cancel:'Cancel',
   easy:'Easy',mid:'Medium',hard:'Hard',
   lede:n=>`Build a 5-player team from ${n} Counter-Strike pros with $20, then play it out to 13 rounds.`,
@@ -2759,6 +2761,9 @@ function refreshAfter(){
   el.innerHTML=`<div class="banner"><h2>${head}</h2><span class="muted num">${res.score[0]} : ${res.score[1]}${res.ot?` (${T('otShort')})`:''}${res.pens?` (${T('pensShort')} ${res.pens[0]}:${res.pens[1]})`:''}</span></div>
     <p class="stat">MVP: <b style="color:var(--r-gold)">${esc(pName(mvp))}</b> <span class="num">${cs?res.K[w][res.mvp]+'-'+res.D[w][res.mvp]:esc(res.mvpS||'')}</span></p>
     ${streakLine}${acts}${rateHtml()}${fbLink()}`;
+  // Once per visit, a few seconds after the first finished match, ask for stars and a comment.
+  if(canSend()&&!UI.askedAfter){UI.askedAfter=g.gid;
+    setTimeout(()=>{if(G&&G.gid===g.gid&&SCREEN==='match'&&!$('#modal').innerHTML)askModal();},2600);}
 }
 function again(){
   const [a,b]=G.names;
@@ -3185,11 +3190,17 @@ function fbModal(){
     <div class="row2"><button class="btn ghost" data-act="close">${T('cancel')}</button><button class="btn" data-act="fb-send">${T('fbSend')}</button></div>`);
   const t=$('#fbtext');if(t)t.focus();
 }
+function askModal(){
+  modal(`<h2>${T('askT')}</h2><p class="muted">${T('askSub')}</p>${rateHtml()}
+    <div class="fbform field"><textarea id="fbtext" maxlength="1000" placeholder="${T('fbPh')}" aria-label="${T('fbT')}"></textarea><span class="cnt" id="fbcnt">0 / 1000</span></div>
+    <div class="row2"><button class="btn ghost" data-act="close">${T('later')}</button><button class="btn" data-act="fb-send" data-after="1">${T('fbSend')}</button></div>`);
+}
 async function fbSend(b){
   const t=$('#fbtext'),text=t?t.value.trim():'';
-  if(!text){toast(T('fbEmpty'));if(t)t.focus();return;}
+  if(!text&&b.dataset.after&&myStars()){closeModal();toast(T('fbThanks'));return;}
+  if(!text){toast(T(b.dataset.after?'askNeed':'fbEmpty'));if(t)t.focus();return;}
   b.disabled=true;
-  try{await postJSON('/api/feedback',{text,game:($('#fbgame')||{}).value||'',name:myName(),lang:LANG()});closeModal();toast(T('fbThanks'));}
+  try{await postJSON('/api/feedback',{text,game:$('#fbgame')?$('#fbgame').value:GK,name:myName(),lang:LANG()});closeModal();toast(T('fbThanks'));}
   catch(e){b.disabled=false;toast(e.status===429?T('fbSlow'):T('fbFail'));}
 }
 function quitModal(){modal(`<h2>${T('quitQ')}</h2><p class="muted">${T('quitSub')}</p>
