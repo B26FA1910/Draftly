@@ -105,7 +105,3 @@ export class DraftlyRoom extends DurableObject {
     try { ws.close(1011, "error"); } catch (e) {}
   }
 }
-
-// The old rooms class stays exported until the deploy that deletes it (Cloudflare refuses to delete a
-// class that the live version still references).
-export class DraftRoom extends DraftlyRoom {}
