@@ -7,6 +7,7 @@ import manifest from "./manifest.webmanifest";
 import icon192 from "./icon-192.png";
 import icon512 from "./icon-512.png";
 import iconMaskable from "./icon-maskable-512.png";
+import adminHtml from "./admin.html";
 
 // Tab and home-screen icons (Safari ignores the SVG icon in the page and asks for these),
 // plus the web app manifest and its icons, so the game can be installed like an app.
@@ -50,9 +51,76 @@ const MAX_PEERS = 4;
 const MAX_LOBBY_PEERS = 64;   // public lobbies (codes starting with LB) are shared by everyone looking for a game
 const MAX_MSG_BYTES = 32768;
 
+const GAME_KEYS = ["cs2", "f1", "fifa", "nba", "marvel", "anime", "beer", "food"];
+const MAX_FEEDBACK_CHARS = 1000;
+
+const json = (data, status = 200) =>
+  new Response(JSON.stringify(data), { status, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" } });
+
+// The one storage object that holds every suggestion and rating.
+const feedbackStore = (env) => env.FEEDBACK.get(env.FEEDBACK.idFromName("main"));
+
+// True when the request carries the owner's password (the ADMIN_KEY secret set in Cloudflare).
+async function isOwner(request, env) {
+  const key = env.ADMIN_KEY;
+  const given = (request.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "");
+  if (!key || !given) return false;
+  const enc = new TextEncoder();
+  const [a, b] = await Promise.all([crypto.subtle.digest("SHA-256", enc.encode(key)), crypto.subtle.digest("SHA-256", enc.encode(given))]);
+  return crypto.subtle.timingSafeEqual(a, b);
+}
+
+// Players' suggestions and star ratings, and the owner's private page that lists them.
+async function handleFeedback(request, env, url) {
+  const path = url.pathname;
+  if (path === "/admin") {
+    return new Response(adminHtml, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store", "x-robots-tag": "noindex" } });
+  }
+  if (path === "/api/admin" || path === "/api/admin/delete") {
+    if (!env.ADMIN_KEY) return json({ error: "no-key" }, 503);
+    if (request.method !== "POST") return json({ error: "method" }, 405);
+    if (!(await isOwner(request, env))) return json({ error: "wrong-key" }, 401);
+    const store = feedbackStore(env);
+    if (path === "/api/admin/delete") {
+      const body = await request.json().catch(() => ({}));
+      await store.deleteFeedback(Number(body.id) || 0);
+      return json({ ok: true });
+    }
+    return json(await store.summary());
+  }
+  if (request.method !== "POST") return json({ error: "method" }, 405);
+  // Only the game page itself may post (not other websites).
+  const origin = request.headers.get("Origin");
+  if (origin && origin !== url.origin) return json({ error: "origin" }, 403);
+  const body = await request.json().catch(() => null);
+  if (!body || typeof body !== "object") return json({ error: "bad" }, 400);
+  const game = GAME_KEYS.includes(body.game) ? body.game : "";
+  const ip = request.headers.get("CF-Connecting-IP") || "";
+  const store = feedbackStore(env);
+  if (path === "/api/feedback") {
+    const text = String(body.text || "").trim().slice(0, MAX_FEEDBACK_CHARS);
+    if (!text) return json({ error: "empty" }, 400);
+    const name = String(body.name || "").trim().slice(0, 32);
+    const lang = body.lang === "en" ? "en" : "mn";
+    const ok = await store.addFeedback({ game, name, text, lang, ip });
+    return ok ? json({ ok: true }) : json({ error: "slow-down" }, 429);
+  }
+  if (path === "/api/rate") {
+    const stars = Math.round(Number(body.stars));
+    const cid = String(body.cid || "").replace(/[^a-zA-Z0-9]/g, "").slice(0, 40);
+    if (!game || !(stars >= 1 && stars <= 5) || cid.length < 8) return json({ error: "bad" }, 400);
+    const ok = await store.rate({ cid, game, stars, ip });
+    return ok ? json({ ok: true }) : json({ error: "slow-down" }, 429);
+  }
+  return json({ error: "not-found" }, 404);
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    if (url.pathname === "/admin" || url.pathname.startsWith("/api/")) {
+      return handleFeedback(request, env, url);
+    }
     if (url.pathname === "/ws") {
       if (request.headers.get("Upgrade") !== "websocket") {
         return new Response("Expected a WebSocket upgrade", { status: 426 });
@@ -103,5 +171,54 @@ export class DraftlyRoom extends DurableObject {
 
   async webSocketError(ws) {
     try { ws.close(1011, "error"); } catch (e) {}
+  }
+}
+
+// Players' suggestions and ratings. One rating per player (a random id kept in their browser) per game;
+// rating again changes it. A simple per-address limit keeps one person from flooding the list.
+const LIMIT_PER_HOUR = { feedback: 10, rate: 60 };
+const MAX_FEEDBACK_ROWS = 5000;
+
+export class DraftlyFeedback extends DurableObject {
+  constructor(ctx, env) {
+    super(ctx, env);
+    this.sql = ctx.storage.sql;
+    this.sql.exec(`CREATE TABLE IF NOT EXISTS feedback (id INTEGER PRIMARY KEY AUTOINCREMENT, at INTEGER NOT NULL, game TEXT, name TEXT, text TEXT NOT NULL, lang TEXT)`);
+    this.sql.exec(`CREATE TABLE IF NOT EXISTS ratings (cid TEXT NOT NULL, game TEXT NOT NULL, stars INTEGER NOT NULL, at INTEGER NOT NULL, PRIMARY KEY (cid, game))`);
+    this.hits = new Map();
+  }
+
+  allowed(kind, ip) {
+    const now = Date.now(), key = kind + "|" + ip;
+    const list = (this.hits.get(key) || []).filter((t) => now - t < 3600000);
+    if (list.length >= LIMIT_PER_HOUR[kind]) return false;
+    list.push(now);
+    this.hits.set(key, list);
+    if (this.hits.size > 5000) this.hits.clear();
+    return true;
+  }
+
+  addFeedback({ game, name, text, lang, ip }) {
+    if (!this.allowed("feedback", ip)) return false;
+    this.sql.exec(`INSERT INTO feedback (at, game, name, text, lang) VALUES (?, ?, ?, ?, ?)`, Date.now(), game, name, text, lang);
+    this.sql.exec(`DELETE FROM feedback WHERE id NOT IN (SELECT id FROM feedback ORDER BY id DESC LIMIT ?)`, MAX_FEEDBACK_ROWS);
+    return true;
+  }
+
+  rate({ cid, game, stars, ip }) {
+    if (!this.allowed("rate", ip)) return false;
+    this.sql.exec(`INSERT INTO ratings (cid, game, stars, at) VALUES (?, ?, ?, ?) ON CONFLICT (cid, game) DO UPDATE SET stars = excluded.stars, at = excluded.at`, cid, game, stars, Date.now());
+    return true;
+  }
+
+  deleteFeedback(id) {
+    this.sql.exec(`DELETE FROM feedback WHERE id = ?`, id);
+  }
+
+  summary() {
+    const ratings = this.sql.exec(`SELECT game, stars, COUNT(*) AS n FROM ratings GROUP BY game, stars`).toArray();
+    const feedback = this.sql.exec(`SELECT id, at, game, name, text, lang FROM feedback ORDER BY id DESC LIMIT 500`).toArray();
+    const total = this.sql.exec(`SELECT COUNT(*) AS n FROM feedback`).one().n;
+    return { ratings, feedback, feedbackTotal: total };
   }
 }
