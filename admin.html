@@ -25,8 +25,19 @@
   th{font-size:13px;color:var(--muted);font-weight:600}
   .num{font-variant-numeric:tabular-nums}
   .stars{color:var(--star);letter-spacing:1px;white-space:nowrap}
-  .dist{display:flex;gap:3px;align-items:flex-end;height:28px}
-  .dist i{display:block;width:12px;background:var(--star);border-radius:3px 3px 0 0;min-height:2px;opacity:.85}
+  .tw{overflow-x:auto}
+  td.c,th.c{text-align:center}
+  td.zero{color:var(--muted);opacity:.5}
+  .bd{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px;margin-top:16px}
+  .gb{background:var(--raise);border-radius:12px;padding:12px 14px}
+  .gb h3{margin:0 0 8px;font-size:15px;display:flex;justify-content:space-between;gap:8px}
+  .gb h3 span{color:var(--muted);font-weight:500;font-size:13px}
+  .br{display:grid;grid-template-columns:30px 1fr auto;gap:8px;align-items:center;font-size:13px;margin:4px 0}
+  .br .bar{height:10px;background:var(--bg);border-radius:5px;overflow:hidden}
+  .br .bar i{display:block;height:100%;background:var(--star);border-radius:5px}
+  .br .v{text-align:right;color:var(--muted);white-space:nowrap}
+  @media (max-width:600px){td.stars,th.sc{display:none}th,td{padding:8px 4px}}
+  .br .v b{color:var(--ink)}
   .fb{display:flex;flex-direction:column;gap:6px;padding:14px 0;border-bottom:1px solid var(--line)}
   .fb:last-child{border-bottom:0}
   .fb .meta{display:flex;gap:10px;flex-wrap:wrap;align-items:center;font-size:13px;color:var(--muted)}
@@ -86,9 +97,12 @@ function draw(){
   for(const r of DATA.ratings){(by[r.game]=by[r.game]||[0,0,0,0,0])[r.stars-1]+=r.n;}
   const rows=Object.keys(NAMES).filter(k=>k).map(k=>{const d=by[k]||[0,0,0,0,0],n=d.reduce((a,b)=>a+b,0),avg=n?d.reduce((a,c,i)=>a+c*(i+1),0)/n:0,mx=Math.max(1,...d);
     return {k,n,avg,d,mx};}).sort((a,b)=>b.n-a.n||b.avg-a.avg);
-  $('#rt').innerHTML=rows.some(r=>r.n)?`<table><thead><tr><th>Тоглоом</th><th>Дундаж</th><th></th><th>Хэдэн хүн</th><th>1★ … 5★</th></tr></thead><tbody>${rows.map(r=>`<tr>
-    <td>${esc(NAMES[r.k])}</td><td class="num"><b>${r.n?r.avg.toFixed(2):'–'}</b></td><td class="stars">${r.n?stars(r.avg):''}</td><td class="num">${r.n}</td>
-    <td><div class="dist" title="${r.d.map((c,i)=>(i+1)+'★: '+c).join(', ')}">${r.d.map(c=>`<i style="height:${Math.round(c/r.mx*28)}px"></i>`).join('')}</div></td></tr>`).join('')}</tbody></table>`
+  const S=[5,4,3,2,1],rated=rows.filter(r=>r.n);
+  $('#rt').innerHTML=rated.length?`<div class="tw"><table><thead><tr><th>Тоглоом</th><th>Дундаж</th><th class="sc"></th><th class="c">Нийт</th>${S.map(i=>`<th class="c">${i}★</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>
+    <td>${esc(NAMES[r.k])}</td><td class="num"><b>${r.n?r.avg.toFixed(2):'–'}</b></td><td class="stars">${r.n?stars(r.avg):''}</td><td class="num c"><b>${r.n}</b></td>
+    ${S.map(i=>`<td class="num c${r.d[i-1]?'':' zero'}">${r.d[i-1]}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+    <div class="bd">${rated.map(r=>`<div class="gb"><h3>${esc(NAMES[r.k])}<span>${r.avg.toFixed(2)}★ · ${r.n} хүн</span></h3>
+      ${S.map(i=>{const c=r.d[i-1],pc=Math.round(c/r.n*100);return `<div class="br"><span>${i}★</span><span class="bar"><i style="width:${c/r.n*100}%"></i></span><span class="v"><b>${c}</b> хүн · ${pc}%</span></div>`;}).join('')}</div>`).join('')}</div>`
     :'<p class="muted">Одоогоор үнэлгээ алга.</p>';
   const f=$('#ff').value,list=DATA.feedback.filter(x=>!f||x.game===f);
   $('#fbh').textContent=`Санал хүсэлт (${DATA.feedbackTotal})`;
