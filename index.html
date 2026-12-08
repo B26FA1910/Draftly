@@ -311,6 +311,28 @@ body[data-side="0"] .aura .a,body[data-side="1"] .aura .b,body[data-side="n"] .a
 .sheet{background:var(--panel);width:100%;max-width:560px;max-height:88%;overflow:auto;border-radius:22px 22px 0 0;padding:22px 18px 28px;display:flex;flex-direction:column;gap:14px;box-shadow:inset 0 0 0 1px var(--line);animation:sheet .35s var(--out)}
 @keyframes fadein{from{opacity:0}}
 @keyframes sheet{from{transform:translateY(40px);opacity:.4}}
+/* in-room chat (online games): a small button bottom-right; tapping it opens a panel that leaves the game visible */
+.chatfab{position:fixed;right:max(14px,env(safe-area-inset-right));bottom:calc(14px + env(safe-area-inset-bottom));z-index:35;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--raise) 92%,transparent);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line),0 8px 22px -8px rgba(0,0,0,.6);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.chatfab svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.chatfab .cbadge{position:absolute;top:-3px;right:-3px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:var(--loss);color:#fff;font:700 12px/20px var(--body);text-align:center}
+.chatpeek{position:fixed;right:max(70px,calc(env(safe-area-inset-right) + 70px));bottom:calc(18px + env(safe-area-inset-bottom));z-index:35;max-width:min(260px,calc(100vw - 96px));padding:8px 12px;border-radius:14px 14px 4px 14px;background:var(--ink);color:var(--bg);font-size:14px;line-height:1.35;overflow-wrap:anywhere;box-shadow:0 8px 22px -8px rgba(0,0,0,.6);animation:fadein .2s ease;cursor:pointer}
+.chatpeek b{display:block;font-size:11.5px;opacity:.7}
+.chatbox{position:fixed;z-index:36;left:0;right:0;bottom:0;height:min(42vh,360px);display:flex;flex-direction:column;background:color-mix(in srgb,var(--panel) 96%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-radius:18px 18px 0 0;box-shadow:inset 0 0 0 1px var(--line),0 -12px 30px -14px rgba(0,0,0,.7);padding-bottom:env(safe-area-inset-bottom);animation:sheet .3s var(--out)}
+@media (max-width:599px){body.chatopen{padding-bottom:min(42vh,360px)}body.chatopen .toast{bottom:calc(min(42vh,360px) + 12px)}}   /* the page can still scroll above the open panel */
+@media (min-width:600px){.chatbox{left:auto;right:16px;bottom:16px;width:340px;height:min(60vh,440px);border-radius:18px}}
+.chatbox .chd{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 8px 6px 14px;border-bottom:1px solid var(--line)}
+.chatbox .chd b{font-size:14px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chatbox .chd button{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;font-size:20px;color:var(--muted)}
+.chatlog{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:10px 12px;display:flex;flex-direction:column;gap:6px}
+.chatlog .cm{max-width:82%;align-self:flex-start;padding:7px 11px;border-radius:14px 14px 14px 4px;background:var(--raise);font-size:14.5px;line-height:1.35;overflow-wrap:anywhere;white-space:pre-wrap}
+.chatlog .cm.me{align-self:flex-end;border-radius:14px 14px 4px 14px;background:color-mix(in srgb,var(--ct) 30%,var(--raise))}
+.chatlog .cempty{margin:auto;color:var(--muted);font-size:13px;text-align:center}
+.chatquick{display:flex;gap:6px;padding:0 10px 6px;overflow-x:auto;scrollbar-width:none}
+.chatquick button{flex:none;padding:5px 11px;border-radius:999px;font-size:13.5px;background:var(--raise);box-shadow:inset 0 0 0 1px var(--line)}
+.chatin{display:flex;gap:6px;padding:0 10px 10px}
+.chatin input{flex:1;min-width:0;background:var(--bg);border:0;box-shadow:inset 0 0 0 1px var(--line);border-radius:12px;padding:10px 12px;font-size:16px}
+.chatin button{flex:none;padding:0 14px;border-radius:12px;font-weight:700;background:var(--ct);color:#fff}
+.chatin button:disabled,.chatin input:disabled{opacity:.5}
 @media (min-width:600px){.modal{align-items:center}.sheet{border-radius:22px}}
 .sheet h2{font-size:21px}
 .sheet ol{padding-left:20px;display:flex;flex-direction:column;gap:8px;color:#cfd8e6}
@@ -1090,6 +1112,7 @@ html{scroll-behavior:smooth}
 <header class="appbar" id="appbar" hidden></header>
 <div id="app"></div>
 <div id="modal"></div>
+<div id="chat"></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div class="tip" id="tip" role="tooltip" hidden></div>
 <script>
@@ -1232,6 +1255,7 @@ mn:{
   hostSide:'Хост, T тал',guestSide:'Зочин, CT тал',you:'Та',onlineDot:'● онлайн',onlineRoom:'Онлайн өрөө',
   codeHint:'Найз тань «Онлайн → Нэгдэх» хэсэгт энэ кодыг оруулна',copyLink:'Холбоос хуулах',
   srvOk:'Сервертэй холбогдсон',srvWait:'Сервертэй холбогдож байна…',gotIt:'Ойлголоо',close:'Хаах',
+  chat:'Чат',chatWith:n=>`${n}-тэй чатлах`,chatPh:'Мессеж бичих…',chatSend:'Илгээх',chatEmpty:'Өрсөлдөгчтэйгээ чатлаарай. Мессеж тоглолт дуусахад устна.',chatOff:'Холболт тасарсан',chatSlow:'Арай удаан бичээрэй',chatQuick:['👋 Сайн уу','GG','😂','🔥','Амжилт!','Дахиад нэг үү?'],
   search:'Нэр эсвэл баг хайх',searchA:'Хайх',sortA:'Эрэмбэ',byTeam:'Багаар',byRating:'Rating-аар',search_beer:'Нэр эсвэл үйлдвэр хайх',byTeam_beer:'Бүсээр',
   logoA:'Хуудсыг шинэчлэх',tabsA:'Цэс',tabPlay:'Тоглоом',tabGuide:'Заавар',toLight:'Цайвар горим',toDark:'Бараан горим',
   guideLede:'Draftly-д $20-оор баг цуглуулж, тоглолтоор нь шалгана. Энд бүх дүрэм нэг дор байна.',gDraft:'Draft хэрхэн явагддаг вэ',gGames:'Тоглоом бүрийн дүрэм',gTips:'Хэрэгтэй зүйлс',
@@ -1355,6 +1379,7 @@ en:{
   hostSide:'Host, T side',guestSide:'Guest, CT side',you:'You',onlineDot:'● online',onlineRoom:'Online room',
   codeHint:'Your friend enters this code under Online → Join',copyLink:'Copy link',
   srvOk:'Connected',srvWait:'Connecting…',gotIt:'Got it',close:'Close',
+  chat:'Chat',chatWith:n=>`Chat with ${n}`,chatPh:'Type a message…',chatSend:'Send',chatEmpty:'Say hi to your opponent. Messages are gone when you leave the room.',chatOff:'Connection lost',chatSlow:'Slow down a little',chatQuick:['👋 Hi','GG','😂','🔥','Good luck!','One more?'],
   search:'Search name or team',searchA:'Search',sortA:'Sort',byTeam:'By team',byRating:'By rating',search_beer:'Search name or brewery',byTeam_beer:'By region',
   logoA:'Refresh the page',tabsA:'Menu',tabPlay:'Play',tabGuide:'Guide',toLight:'Light mode',toDark:'Dark mode',
   guideLede:'In Draftly you build a team with $20 and the match tests it. Every rule is here in one place.',gDraft:'How the draft works',gGames:'Rules for each game',gTips:'Good to know',
@@ -2404,7 +2429,7 @@ function render(){
   if(PUB.tr&&!pubHosting()&&!(SCREEN==='online'&&onlinePub())&&SCREEN!=='pubseek')pubStop();
   UI.pubList=null;
   ({hub:renderHub,home:renderHome,cpu:renderCpuSetup,local:renderLocalSetup,online:renderOnlineSetup,pubseek:renderPubSeek,lobby:renderLobby,draft:renderDraft,match:renderMatch,guide:renderGuide})[SCREEN]();
-  renderBar();
+  renderBar();chatSync();
   if(UI.lastScreen!==SCREEN){UI.lastScreen=SCREEN;const w=$('#app .wrap');if(w&&!reduceMotion())w.classList.add('enter');}
 }
 function tickNum(el,from,to,ms,fmt){
@@ -2890,14 +2915,14 @@ async function netOpen(role,code){
   const name=myName()||T('player');NET.autoAt=0;
   if(!NET.public)pubStop();
   Object.assign(NET,{role,code,name,team:role==='host'?0:1,opp:null,oppSeen:0,gr:false,ready:false,conn:false,lastSt:0,lastHi:0,pending:null,full:false,srvFull:false,gotSt:0,openedAt:Date.now(),noHostShown:false,oppOn:false});
-  G=null;
+  G=null;chatReset();
   try{NET.tr=NET.kind==='room'?await roomTransport(code,netMsg,netStatus):wsTransport(code,netMsg,netStatus);}
   catch(e){NET.tr=null;toast(T('connFail'));return;}
   if(NET.public&&role==='guest')NET.ready=true;   // public rooms: the guest is ready on arrival
   go('lobby');
 }
 function netStatus(c,full){const was=NET.conn;NET.conn=c;if(full)NET.srvFull=true;else if(c)NET.srvFull=false;if(c&&!was){NET.lastHi=0;NET.lastSt=0;}refreshNet();}
-function netLeave(){pubStop();NET.public=false;NET.autoAt=0;if(NET.tr)NET.tr.close();NET.tr=null;NET.role=null;G=null;go('home');}
+function netLeave(){pubStop();NET.public=false;NET.autoAt=0;if(NET.tr)NET.tr.close();NET.tr=null;NET.role=null;G=null;chatReset();go('home');}
 function oppStatus(){
   if(!NET.tr)return '';if(!NET.conn)return `<span style="color:var(--loss)">${T('connLost')}</span>`;if(!NET.opp)return '';
   return Date.now()-NET.oppSeen<8000?`<span style="color:var(--money)">${T('oppOnline')}</span>`:`<span style="color:var(--loss)">${T('oppLag')}</span>`;
@@ -2910,6 +2935,7 @@ function hostSnapshot(){
 function hostBroadcast(){if(NET.tr){NET.tr.send(hostSnapshot());NET.lastSt=Date.now();}}
 function netMsg(d){
   if(!d||typeof d!=='object'||d.pid===PID)return;
+  if(d.t==='chat'){if(d.code===NET.code)chatRecv(d);return;}
   const now=Date.now();
   if(NET.role==='host'){
     if(NET.opp&&d.pid===NET.opp.pid)NET.oppSeen=now;
@@ -2966,6 +2992,7 @@ function netTick(){
   pubTick(now);
 }
 function refreshNet(){
+  chatSync();
   if(SCREEN==='lobby'){render();return;}
   const os=$('#oppstat');if(os)os.innerHTML=oppStatus();
   if(SCREEN==='match')refreshAfter();
@@ -2991,6 +3018,61 @@ function renderLobby(){
       ${host?`<span class="muted" style="font-size:13px;text-align:center">${NET.public&&!opp?T('pubWait'):T('codeHint')}</span>`:''}
       ${host&&link?`<button class="btn ghost" data-act="copy" style="min-height:40px;padding:8px 14px">${T('copyLink')}</button>`:''}</div>
     ${main}<p class="net ${NET.conn?'':'bad'}">${NET.conn?T('srvOk'):T('srvWait')}</p></main>`;
+}
+/* ================= in-room chat ================= */
+// Players in an online room can text each other. Messages go through the same room connection as the game
+// ({t:'chat'}), only between the two players, and are kept only in memory: leaving the room clears them.
+const CHAT_MAX=200;
+const CHAT={log:[],seen:new Set(),open:false,unread:0,peek:null,peekT:0,lastSent:0,draft:''};
+const ICON_CHAT='<svg viewBox="0 0 24 24"><path d="M20 12.5a7.5 7.5 0 0 1-11.2 6.5L4 20l1.1-4.3A7.5 7.5 0 1 1 20 12.5z"/></svg>';
+const chatClean=s=>String(s==null?'':s).replace(/[\u0000-\u0008\u000b-\u001f\u007f‪-‮⁦-⁩]/g,'').replace(/\n{3,}/g,'\n\n').trim().slice(0,CHAT_MAX);
+function chatReset(){CHAT.log=[];CHAT.seen.clear();CHAT.open=false;CHAT.unread=0;CHAT.peek=null;CHAT.draft='';clearTimeout(CHAT.peekT);chatSync();}
+function chatOn(){return !!(NET.tr&&NET.opp&&!NET.full&&!NET.srvFull&&(SCREEN==='lobby'||SCREEN==='draft'||SCREEN==='match'));}
+function chatAdd(me,m,id){
+  if(CHAT.seen.has(id))return false;CHAT.seen.add(id);
+  CHAT.log.push({me,m});if(CHAT.log.length>60)CHAT.log.shift();return true;
+}
+function chatRecv(d){
+  if(!NET.opp||d.pid!==NET.opp.pid||NET.full)return;
+  const m=chatClean(d.m),id=String(d.id||'').slice(0,24);
+  if(!m||!id||!chatAdd(false,m,id))return;
+  if(!CHAT.open){CHAT.unread=Math.min(99,CHAT.unread+1);CHAT.peek=m;clearTimeout(CHAT.peekT);CHAT.peekT=setTimeout(()=>{CHAT.peek=null;chatSync();},4500);}
+  chatSync();
+}
+function chatSend(text){
+  const m=chatClean(text);if(!m||!NET.tr||!NET.conn)return false;
+  const now=Date.now();if(now-CHAT.lastSent<400){toast(T('chatSlow'));return false;}
+  CHAT.lastSent=now;
+  const id=PID.slice(0,8)+now.toString(36)+Math.random().toString(36).slice(2,6);
+  NET.tr.send({t:'chat',pid:PID,code:NET.code,id,m});
+  chatAdd(true,m,id);chatSync();return true;
+}
+function chatSync(){
+  const el=$('#chat');if(!el)return;
+  document.body.classList.toggle('chatopen',CHAT.open&&chatOn());
+  if(!chatOn()){if(el.innerHTML)el.innerHTML='';el.dataset.k='';return;}
+  if(!CHAT.open){
+    el.dataset.k='';
+    el.innerHTML=`${CHAT.peek?`<div class="chatpeek" data-act="chat-open"><b>${esc(NET.opp.name)}</b>${esc(CHAT.peek)}</div>`:''}
+      <button class="chatfab" data-act="chat-open" aria-label="${T('chat')}${CHAT.unread?' ('+CHAT.unread+')':''}" title="${T('chat')}">${ICON_CHAT}${CHAT.unread?`<span class="cbadge">${CHAT.unread}</span>`:''}</button>`;
+    return;
+  }
+  // The panel is drawn once and then only its message list and send state are updated, so typing is never interrupted.
+  if(el.dataset.k!=='open'){
+    el.dataset.k='open';
+    el.innerHTML=`<section class="chatbox" role="dialog" aria-label="${T('chat')}">
+      <div class="chd"><b id="chatttl"></b><button data-act="chat-close" aria-label="${T('close')}">✕</button></div>
+      <div class="chatlog" id="chatlog" aria-live="polite"></div>
+      <div class="chatquick">${T('chatQuick').map(q=>`<button data-act="chat-quick" data-q="${esc(q)}">${esc(q)}</button>`).join('')}</div>
+      <form class="chatin" data-form="chat" autocomplete="off"><input id="chatin" maxlength="${CHAT_MAX}" enterkeyhint="send" aria-label="${T('chatPh')}"><button type="submit" id="chatbtn">${T('chatSend')}</button></form></section>`;
+    const i=$('#chatin');i.value=CHAT.draft;
+    if(matchMedia('(hover:hover)').matches)i.focus();
+  }
+  $('#chatttl').textContent=T('chatWith',NET.opp.name);
+  const i=$('#chatin'),b=$('#chatbtn');i.disabled=b.disabled=!NET.conn;i.placeholder=NET.conn?T('chatPh'):T('chatOff');
+  const log=$('#chatlog'),stick=log.scrollHeight-log.scrollTop-log.clientHeight<40||!log.childElementCount;
+  log.innerHTML=CHAT.log.length?CHAT.log.map(x=>`<div class="cm ${x.me?'me':''}">${esc(x.m)}</div>`).join(''):`<p class="cempty">${T('chatEmpty')}</p>`;
+  if(stick)log.scrollTop=log.scrollHeight;
 }
 function hostStart(){
   if(NET.role!=='host'||!NET.opp||!NET.gr)return;
@@ -3301,14 +3383,19 @@ document.addEventListener('click',e=>{
       if(c.length!==4){toast(T('code4'));return;}UI.joinCode=c;pubStop();NET.public=false;netOpen('guest',c);break;}
     case 'ready':NET.ready=!NET.ready;sendReady();if(SCREEN==='lobby')render();else refreshAfter();break;
     case 'host-start':hostStart();break;
+    case 'chat-open':CHAT.open=true;CHAT.unread=0;CHAT.peek=null;chatSync();break;
+    case 'chat-close':{const i=$('#chatin');if(i)CHAT.draft=i.value;}CHAT.open=false;chatSync();break;
+    case 'chat-quick':chatSend(b.dataset.q);break;
     case 'leave':if(G&&G.phase!=='match')quitModal();else netLeave();break;
     case 'copy':{const link=location.origin+location.pathname+'#room-'+NET.code;
       (navigator.clipboard?navigator.clipboard.writeText(link):Promise.reject()).then(()=>toast(T('copied')),()=>toast(link));break;}
   }
 });
-document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal();});
+document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(CHAT.open&&!$('#modal').innerHTML){CHAT.open=false;chatSync();return;}closeModal();});
 document.addEventListener('submit',e=>{
-  const f=e.target;if(!f.dataset||f.dataset.form!=='bid')return;e.preventDefault();
+  const f=e.target;
+  if(f.dataset&&f.dataset.form==='chat'){e.preventDefault();const i=$('#chatin');if(i&&chatSend(i.value)){i.value='';CHAT.draft='';}return;}
+  if(!f.dataset||f.dataset.form!=='bid')return;e.preventDefault();
   if(!G||G.phase!=='bid')return;
   const i=$('#bidv'),v=Math.floor(+i.value),min=G.bid+1,max=G.money[G.actor];
   if(!(v>=min&&v<=max)){toast(T('badBid',min,max));i.focus();return;}
