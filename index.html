@@ -168,6 +168,7 @@ body[data-side="0"] .aura .a,body[data-side="1"] .aura .b,body[data-side="n"] .a
 .mgr .meta b{color:var(--ink);font-weight:600}
 
 /* the card + case reel */
+.dgrid{display:flex;flex-direction:column;gap:14px}
 .block{position:relative;z-index:3;display:flex;flex-direction:column;gap:12px}
 .block .block{z-index:auto}
 .stage{position:relative;perspective:900px}
@@ -711,6 +712,7 @@ body[data-side="0"] .aura .a,body[data-side="1"] .aura .b,body[data-side="n"] .a
 /* phone: keep the draft on one screen */
 @media (max-width:420px){
   .wrap{padding:12px 12px 40px;gap:12px}
+  .dgrid{gap:12px}
   .pcard{min-height:196px;padding:14px 14px 18px}
   .ava.lg{width:64px;height:64px}
   .mgr{padding:10px}
