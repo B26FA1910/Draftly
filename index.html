@@ -1009,7 +1009,7 @@ body::after{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;opac
 .hub .sechd+.tiles{margin-top:6px}
 @media (min-width:900px){.hub .sechd+.tiles{margin-top:24px}}
 /* 7 games: the last tile spans two columns so the grid has no hole */
-@media (min-width:900px){.hub .tiles .tile:last-child:nth-child(3n+1){grid-column:span 2}}
+@media (min-width:900px){.hub .tiles .tile:last-child:nth-child(3n+1){grid-column:span 2}.hub .tiles .tile:last-child:nth-child(3n){grid-column:1/-1}}
 /* feedback and star rating */
 .rate{display:flex;flex-direction:column;align-items:center;gap:4px;margin-top:4px}
 .rstars{display:flex;gap:2px}
@@ -1859,7 +1859,9 @@ const GAMES={
  marvel:{tile:'marvel',acc:'#E23B4E',slots:{d:5},dec:0,rar:[97,94,90,86,82],val:[80,.7],rl:'Power',reveal:'door',syn:'group',stepMs:170,fan:['Thor (Rune King)','Wanda','Iron Man'],
    groups:()=>MARVEL_DATA.map(([t,,ps])=>[t,ps]),mk:()=>{const p=buildP(MARVEL_DATA,(a,g)=>({nick:a[0],role:a[1],cc:'',hl:a[2],hc:a[2],tg:g[1]}));
      MARVEL_RARES.forEach(([nick,role,r,gk,chance])=>p.push({id:p.length,nick,role,cc:'',hl:r,hc:r,team:'Cosmic',tg:'COS',peak:'Cosmic',sfx:'cosmic',gk,chance,special:true}));return p;},tag:p=>p.tg}};
-delete GAMES.food;   // Mongolian food was taken out of the game list
+// Games hidden from players. Their code and data stay; take a key out of this list to bring the game back.
+const HIDDEN_GAMES=['food','beer'];
+HIDDEN_GAMES.forEach(k=>delete GAMES[k]);
 const GAME_KEYS=Object.keys(GAMES);
 Object.values(GAMES).forEach(g=>{g.P=g.mk();});
 let GK='cs2',GM=GAMES.cs2;
@@ -2378,7 +2380,7 @@ ANIME_LOGOS.forEach((u,i)=>{const im=new Image();im.onload=()=>{try{const c=docu
 // Front-page card fan: the best card that has a photo from five games; a tap opens that game.
 const HUB_ACC={cs2:'#efb144',f1:'#ff1e00',marvel:'#ed1d24',beer:'#f7b500'};
 function hubShowcase(){
-  return [['cs2',1],['f1',0],['cs2',0],['marvel',0],['beer',0]].map(([k,ri])=>{const g=GAMES[k],ph=PHOTOS[k]||{};
+  return [['cs2',1],['f1',0],['cs2',0],['marvel',0],GAMES.beer?['beer',0]:['marvel',1]].map(([k,ri])=>{const g=GAMES[k],ph=PHOTOS[k]||{};
     const p=g.P.filter(q=>!q.special&&q.ty!=='car'&&ph[q.nick]).sort((a,b)=>b.hc-a.hc)[ri];if(!p)return '';
     const r=(+p.hl).toFixed(g.dec),nm=p.en&&LANG()==='en'?p.en:p.nick,gn=T('g_'+k);
     return `<button class="sc${k==='beer'?' bev':''}" data-act="game" data-g="${k}" style="--gc:${HUB_ACC[k]||g.acc}" aria-label="${esc(gn)}: ${esc(nm)}, ${r}">`+
