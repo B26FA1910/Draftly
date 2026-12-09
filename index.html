@@ -1887,8 +1887,7 @@ const FIFA_DATA=[
  ['Como','COM',[['Nico Paz','CAM','AR',84]]],
  ['Real Sociedad','RSO',[['Mikel Oyarzabal','ST','ES',84]]],
  ['Chicago Fire','CHI',[['Robert Lewandowski','ST','PL',84]]],
- ['Lecce','LEC',[['Wladimiro Falcone','GK','IT',84]]],
- ['Al Nassr','NAS',[['Cristiano Ronaldo','ST','PT',84]]]];
+ ['Lecce','LEC',[['Wladimiro Falcone','GK','IT',84]]]];
 // Mongolian food: Draftly taste scores.
 const FOOD_DATA=[
  ['meat','МАХ',[['Цуйван','Tsuivan',98],['Наадмын бөөрөнхий хуушуур','Naadam khuushuur',97],['Хорхог','Khorkhog',96],['Ямааны боодог','Goat boodog',94],['Бууз','Buuz',91],['Чанасан мах','Boiled meat',90],['Тарваганы боодог','Marmot boodog',87],['Будаатай хуурга','Fried rice',84],['Хонины чанасан толгой','Boiled sheep head',82],['Хуйцаа','Khuitsaa',77],['Таван цул','Tavan tsul',76],['Умс кита','Ums kita',74],['Ороомог','Oroomog',72],['Каз','Kazy',71]]],
@@ -2073,7 +2072,6 @@ const GAMES={
  marvel:{tile:'marvel',acc:'#E23B4E',slots:{d:5},dec:0,rar:[97,94,90,86,82],val:[80,.7],rl:'Power',reveal:'door',syn:'group',stepMs:170,fan:['Thor (Rune King)','Wanda','Iron Man'],
    groups:()=>MARVEL_DATA.map(([t,,ps])=>[t,ps]),mk:()=>{const p=buildP(MARVEL_DATA,(a,g)=>({nick:a[0],role:a[1],cc:'',hl:a[2],hc:a[2],tg:g[1]}));
      MARVEL_RARES.forEach(([nick,role,r,gk,chance])=>p.push({id:p.length,nick,role,cc:'',hl:r,hc:r,team:'Cosmic',tg:'COS',peak:'Cosmic',sfx:'cosmic',gk,chance,special:true}));return p;},tag:p=>p.tg}};
-PHOTOS.fifa['Cristiano Ronaldo']=PHOTOS.fifa['*Cristiano Ronaldo'];   // no separate photo yet: the regular card uses the prime card's photo
 // Games hidden from players. Their code and data stay; take a key out of this list to bring the game back.
 const HIDDEN_GAMES=['food','beer'];
 HIDDEN_GAMES.forEach(k=>delete GAMES[k]);
