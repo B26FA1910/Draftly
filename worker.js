@@ -38,6 +38,8 @@ const json = (data, status = 200) =>
 
 // The one storage object that holds every suggestion and rating.
 const feedbackStore = (env) => env.FEEDBACK.get(env.FEEDBACK.idFromName("main"));
+// The one object that keeps, in memory, who has the page open right now and in which game.
+const presenceStore = (env) => env.PRESENCE.get(env.PRESENCE.idFromName("main"));
 
 // True when the request carries the owner's password (the ADMIN_KEY secret set in Cloudflare).
 async function isOwner(request, env) {
@@ -55,10 +57,11 @@ async function handleFeedback(request, env, url) {
   if (path === "/admin") {
     return new Response(adminHtml, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store", "x-robots-tag": "noindex" } });
   }
-  if (path === "/api/admin" || path === "/api/admin/delete") {
+  if (path === "/api/admin" || path === "/api/admin/delete" || path === "/api/admin/live") {
     if (!env.ADMIN_KEY) return json({ error: "no-key" }, 503);
     if (request.method !== "POST") return json({ error: "method" }, 405);
     if (!(await isOwner(request, env))) return json({ error: "wrong-key" }, 401);
+    if (path === "/api/admin/live") return json(await presenceStore(env).live());
     const store = feedbackStore(env);
     if (path === "/api/admin/delete") {
       const body = await request.json().catch(() => ({}));
@@ -74,6 +77,16 @@ async function handleFeedback(request, env, url) {
   const body = await request.json().catch(() => null);
   if (!body || typeof body !== "object") return json({ error: "bad" }, 400);
   const game = GAME_KEYS.includes(body.game) ? body.game : "";
+  if (path === "/api/ping") {
+    const cid = String(body.cid || "").replace(/[^a-zA-Z0-9]/g, "").slice(0, 40);
+    if (cid.length < 8) return json({ error: "bad" }, 400);
+    const mode = ["cpu", "local", "online"].includes(body.mode) ? body.mode : "";
+    await presenceStore(env).ping({
+      cid, game, gone: body.gone === true, mode,
+      sub: String(body.sub || "").slice(0, 32), st: body.st === "play" ? "play" : "menu",
+    });
+    return json({ ok: true });
+  }
   const ip = request.headers.get("CF-Connecting-IP") || "";
   const store = feedbackStore(env);
   if (path === "/api/feedback") {
@@ -223,5 +236,48 @@ export class DraftlyFeedback extends DurableObject {
     const feedback = this.sql.exec(`SELECT id, at, game, name, text, lang FROM feedback ORDER BY id DESC LIMIT 500`).toArray();
     const total = this.sql.exec(`SELECT COUNT(*) AS n FROM feedback`).one().n;
     return { ratings, feedback, feedbackTotal: total };
+  }
+}
+
+// Who has the page open right now. Each open tab pings every 40 seconds; anyone not heard from for
+// PRESENCE_TTL_MS counts as gone. Kept only in memory: nothing is stored, and nothing personal is kept.
+const PRESENCE_TTL_MS = 95000;
+const MAX_PRESENCE = 20000;
+
+export class DraftlyPresence extends DurableObject {
+  constructor(ctx, env) {
+    super(ctx, env);
+    this.seen = new Map();
+  }
+
+  prune() {
+    const now = Date.now();
+    for (const [cid, v] of this.seen) if (now - v.at > PRESENCE_TTL_MS) this.seen.delete(cid);
+  }
+
+  ping({ cid, game, sub, st, mode, gone }) {
+    if (gone) { this.seen.delete(cid); return; }
+    if (!this.seen.has(cid) && this.seen.size >= MAX_PRESENCE) {
+      this.prune();
+      if (this.seen.size >= MAX_PRESENCE) return;
+    }
+    this.seen.set(cid, { game, sub, st, mode, at: Date.now() });
+  }
+
+  // Totals for the owner's page: everyone, then per game how many are in a match and how many in its menus.
+  live() {
+    this.prune();
+    const games = {};
+    let total = 0, playing = 0;
+    for (const v of this.seen.values()) {
+      total++;
+      if (v.st === "play") playing++;
+      const g = (games[v.game] = games[v.game] || { n: 0, play: 0, menu: 0, modes: {}, subs: {} });
+      g.n++;
+      g[v.st]++;
+      if (v.st === "play" && v.mode) g.modes[v.mode] = (g.modes[v.mode] || 0) + 1;
+      if (v.sub) g.subs[v.sub] = (g.subs[v.sub] || 0) + 1;
+    }
+    return { total, playing, games, at: Date.now(), ttl: PRESENCE_TTL_MS };
   }
 }
