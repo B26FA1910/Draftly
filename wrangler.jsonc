@@ -10,7 +10,9 @@
     "bindings": [
       { "name": "ROOMS", "class_name": "DraftlyRoom" },
       // Players' suggestions and 1-5 star ratings, kept in this object's own storage.
-      { "name": "FEEDBACK", "class_name": "DraftlyFeedback" }
+      { "name": "FEEDBACK", "class_name": "DraftlyFeedback" },
+      // Who is on the site right now and in which game (kept in memory only, see /admin).
+      { "name": "PRESENCE", "class_name": "DraftlyPresence" }
     ]
   },
   "migrations": [
@@ -20,6 +22,8 @@
     // v3: the old rooms namespace is removed. Rooms keep no stored data, so nothing is lost.
     { "tag": "v3", "deleted_classes": ["DraftRoom"] },
     // v4: storage for players' suggestions and star ratings (see /admin).
-    { "tag": "v4", "new_sqlite_classes": ["DraftlyFeedback"] }
+    { "tag": "v4", "new_sqlite_classes": ["DraftlyFeedback"] },
+    // v5: live count of players per game (see /admin).
+    { "tag": "v5", "new_sqlite_classes": ["DraftlyPresence"] }
   ]
 }

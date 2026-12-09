@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
-<title>Draftly · Санал ба үнэлгээ</title>
+<title>Draftly · Админ</title>
 <style>
   :root{--bg:#0E121B;--panel:#151B27;--raise:#1D2534;--line:#28324A;--ink:#EEF1F7;--muted:#8E9AB2;--t:#F0A93E;--star:#F5C142;--bad:#EB4B4B}
   *{box-sizing:border-box}
@@ -44,6 +44,13 @@
   .fb .meta .tag{background:var(--raise);color:var(--ink);border-radius:6px;padding:1px 8px}
   .fb .meta button{margin-left:auto}
   .fb p{margin:0;white-space:pre-wrap;word-break:break-word}
+  .live{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:14px}
+  .big{background:var(--raise);border-radius:12px;padding:12px 16px;min-width:150px}
+  .big b{display:block;font-size:34px;line-height:1.1;font-variant-numeric:tabular-nums}
+  .big span{color:var(--muted);font-size:13px}
+  .dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#3FCF6E;margin-right:6px;box-shadow:0 0 0 3px rgba(63,207,110,.2);animation:pl 1.6s ease-in-out infinite}
+  @keyframes pl{50%{opacity:.35}}
+  .sub{color:var(--muted);font-size:12px}
   .top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
 </style>
 </head>
@@ -57,6 +64,11 @@
     <p class="err" id="lerr" hidden></p>
   </section>
   <div id="data" hidden>
+    <section class="card">
+      <div class="top"><h2><span class="dot"></span>Яг одоо тоглож байгаа хүмүүс</h2><span class="muted" id="lvt"></span></div>
+      <div id="lv"><p class="muted">Ачаалж байна…</p></div>
+      <p class="muted sub">Сайтыг нээлттэй байлгаж буй хүн бүрийг тоолно (сүүлийн 1.5 минутад). 10 секунд тутам шинэчлэгдэнэ.</p>
+    </section>
     <section class="card"><h2>Тоглоом бүрийн үнэлгээ</h2><div id="rt"></div></section>
     <section class="card">
       <div class="top"><h2 id="fbh">Санал хүсэлт</h2>
@@ -89,8 +101,29 @@ async function load(){
   }
   sessionStorage.setItem('draftlyKey',KEY);
   $('#login').hidden=true;$('#data').hidden=false;$('#out').hidden=false;$('#lerr').hidden=true;
-  draw();
+  draw();loadLive();
 }
+const MODES={cpu:'компьютертэй',local:'нэг төхөөрөмж дээр',online:'онлайн'};
+let liveT=0;
+async function loadLive(){
+  clearTimeout(liveT);
+  if($('#data').hidden)return;
+  try{drawLive(await api('/api/admin/live'));}
+  catch(e){$('#lv').innerHTML=`<p class="err">Ачаалж чадсангүй: ${esc(e.message)}</p>`;}
+  liveT=setTimeout(loadLive,10000);
+}
+function drawLive(L){
+  $('#lvt').textContent=new Date(L.at).toLocaleTimeString('mn-MN');
+  const rows=Object.entries(L.games).filter(([k])=>k).sort((a,b)=>b[1].n-a[1].n);
+  const hub=(L.games['']||{n:0}).n;
+  const det=g=>{const m=Object.entries(g.modes).map(([k,n])=>`${MODES[k]||k} ${n}`),s=Object.entries(g.subs).sort((a,b)=>b[1]-a[1]).map(([k,n])=>`${esc(k)} ${n}`);
+    return [m.length?'Тоглолтод: '+m.join(', '):'',s.join(', ')].filter(Boolean).join(' · ');};
+  $('#lv').innerHTML=`<div class="live"><div class="big"><b>${L.total}</b><span>одоо сайт дээр</span></div><div class="big"><b>${L.playing}</b><span>тоглолт дунд</span></div><div class="big"><b>${hub}</b><span>нүүр хуудсанд</span></div></div>`
+    +(rows.length?`<div class="tw"><table><thead><tr><th>Тоглоом</th><th class="c">Нийт</th><th class="c">Тоглож байна</th><th class="c">Цэсэнд</th><th>Дэлгэрэнгүй</th></tr></thead><tbody>${rows.map(([k,g])=>`<tr>
+      <td>${esc(NAMES[k]||k)}</td><td class="num c"><b>${g.n}</b></td><td class="num c">${g.play}</td><td class="num c">${g.menu}</td><td class="sub">${det(g)}</td></tr>`).join('')}</tbody></table></div>`
+    :'<p class="muted">Яг одоо ямар ч тоглоом дээр хүн алга.</p>');
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)loadLive();else clearTimeout(liveT);});
 function stars(v){const f=Math.round(v);return '★'.repeat(f)+'<span style="opacity:.25">'+'★'.repeat(5-f)+'</span>';}
 function draw(){
   const by={};

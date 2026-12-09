@@ -2494,7 +2494,7 @@ function scheduleBot(){
 /* ================= app state ================= */
 let SCREEN='hub',G=null,ANIM=null;
 const UI={diff:DB.last.diff||'mid',joinCode:'',lastCard:null,animGid:null};
-function go(s){SCREEN=s;render();}
+function go(s){SCREEN=s;render();presenceSoon();}
 function render(){
   if(ANIM&&SCREEN!=='match'){cancelAnimationFrame(ANIM.raf);clearTimeout(ANIM.to);ANIM=null;}
   if(SCREEN!=='draft')document.body.dataset.side=SCREEN==='match'?'n':'';
@@ -3372,6 +3372,33 @@ function fillPlayers(){
 /* ================= feedback & star rating (sent to the server; the owner reads them at /admin) ================= */
 const canSend=()=>/^https?:$/.test(location.protocol);
 function clientId(){if(!DB.last.cid){DB.last.cid=Array.from(crypto.getRandomValues(new Uint8Array(12)),b=>b.toString(16).padStart(2,'0')).join('');saveDB();}return DB.last.cid;}
+/* ================= live presence (the owner sees at /admin how many people are on the site right now, and in which game) ================= */
+// While the tab is visible the page tells the server every PING_MS which game and screen it is on. Nothing personal is sent:
+// only the random browser id, the game, and whether a match is running. Closing or hiding the tab says goodbye.
+var PING_MS=40000,pingTimer=0,pingSoonT=0,pingLastKey="",pingLastAt=0;   // var: go() may run before this line
+function presenceState(){
+  const menu=SCREEN==='hub'||SCREEN==='guide';
+  const sub=menu?'':GK==='anime'?(animeSeries(GM.sub)||[])[0]||'':GK==='nba'?GM.sub:'';
+  return {game:menu?'':GK,sub:String(sub||''),st:SCREEN==='draft'||SCREEN==='match'?'play':'menu',mode:G&&G.mode||''};
+}
+function presencePing(force){
+  if(!canSend()||document.hidden)return;
+  const st=presenceState(),key=JSON.stringify(st);
+  if(!force&&key===pingLastKey&&Date.now()-pingLastAt<PING_MS-2000)return;
+  pingLastKey=key;pingLastAt=Date.now();
+  fetch('/api/ping',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({...st,cid:clientId()}),keepalive:true}).catch(()=>{});
+}
+function presenceSoon(){clearTimeout(pingSoonT);pingSoonT=setTimeout(()=>presencePing(false),1500);}
+function presenceBye(){
+  if(!canSend()||!pingLastKey)return;pingLastKey='';
+  try{navigator.sendBeacon('/api/ping',new Blob([JSON.stringify({cid:clientId(),gone:true})],{type:'application/json'}));}catch(e){}
+}
+if(canSend()){
+  pingTimer=setInterval(()=>presencePing(true),PING_MS);
+  document.addEventListener('visibilitychange',()=>document.hidden?presenceBye():presencePing(true));
+  addEventListener('pagehide',presenceBye);
+  setTimeout(()=>presencePing(true),2500);
+}
 const myStars=()=>(DB.last.rated||{})[GK]||0;
 function rateHtml(){
   if(!canSend())return '';const n=myStars();
