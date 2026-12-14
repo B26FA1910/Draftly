@@ -1120,6 +1120,20 @@ html{scroll-behavior:smooth}
 .fan .mini:nth-child(1) b,.fan .mini:nth-child(3) b{max-width:78%}
 /* phones: a smaller team tag so it does not cover the face in the big avatar */
 @media (max-width:899px){.avw.lg .ttag{font-size:9px;padding:3px 5px;right:-16px;bottom:-3px}.avw.lg .ttag.tlogo{padding:3px 4px}.avw.lg .ttag.tlogo img{height:13px;max-width:28px}}
+/* Draftly AI: the assistant button and panel reuse the room chat's look */
+.chatfab.aifab{background:linear-gradient(135deg,color-mix(in srgb,var(--t) 80%,#fff),var(--ct));color:#0b0f17;box-shadow:inset 0 0 0 1px rgba(255,255,255,.22),0 8px 22px -8px rgba(0,0,0,.6)}
+.chatfab.aifab svg{fill:currentColor;stroke:none;width:24px;height:24px}
+.aibox .chd b{display:flex;align-items:center;gap:8px}
+.aidot{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,var(--t),var(--ct));color:#0b0f17}
+.aidot svg{width:15px;height:15px;fill:currentColor}
+.chatlog .cm.bot{background:color-mix(in srgb,var(--t) 22%,var(--raise))}
+.chatlog .cm.typing{display:flex;gap:4px;padding:11px 12px}
+.chatlog .cm.typing i{width:6px;height:6px;border-radius:50%;background:var(--muted);animation:aibounce 1s ease-in-out infinite}
+.chatlog .cm.typing i:nth-child(2){animation-delay:.15s}.chatlog .cm.typing i:nth-child(3){animation-delay:.3s}
+@keyframes aibounce{0%,80%,100%{opacity:.35;transform:none}40%{opacity:1;transform:translateY(-3px)}}
+body.aifabon .wrap{padding-bottom:84px}
+.seg[aria-labelledby="dl"]{grid-template-columns:repeat(4,1fr)}
+@media (max-width:599px){body.aiopen{padding-bottom:min(42vh,360px)}body.aiopen .toast{bottom:calc(min(42vh,360px) + 12px)}}
 </style>
 </head>
 <body>
@@ -1128,7 +1142,7 @@ html{scroll-behavior:smooth}
 <header class="appbar" id="appbar" hidden></header>
 <div id="app"></div>
 <div id="modal"></div>
-<div id="chat"></div>
+<div id="chat"></div><div id="aichat"></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div class="tip" id="tip" role="tooltip" hidden></div>
 <script>
@@ -1212,7 +1226,7 @@ const rcls=p=>'r-'+rarOf(p.hc)+(p.special?' goat':'');
 const miniCard=p=>`<div class="mini ${rcls(p)}">${avatar(p)}<b>${esc(pName(p))}</b><span class="r num">${fmtR(p.hl)}</span></div>`;
 const fmtR=x=>(+x).toFixed(GM?GM.dec:2);
 const fmtAvg=x=>(+x).toFixed(GM&&GM.dec?3:1);
-const DIFFS=['easy','mid','hard'];
+const DIFFS=['easy','mid','hard','ai'];
 /* ================= language (Mongolian / English) ================= */
 const ord=n=>n+(n===1?'st':n===2?'nd':n===3?'rd':'th');
 const I18N={
@@ -1221,7 +1235,7 @@ mn:{
   fbSend:'Илгээх',fbThanks:'Баярлалаа! Таны санал хүрлээ.',fbEmpty:'Эхлээд саналаа бичнэ үү',fbFail:'Илгээж чадсангүй. Дахин оролдоно уу.',fbSlow:'Хэт олон удаа илгээлээ. Хэсэг хүлээгээд дахин оролдоно уу.',fbNo:'Энд санал илгээх боломжгүй байна.',
   askT:'Тоглоом таалагдсан уу?',askSub:'Од өгөөд, юуг сайжруулбал зүгээрийг бичээрэй. Заавал биш.',later:'Дараа',askNeed:'Од сонгох эсвэл санал бичнэ үү',
   rateQ:'Энэ тоглоомд хэдэн од өгөх вэ?',rateThx:n=>`Баярлалаа! Та ${n}★ өгсөн. Солих бол дахин дарна уу.`,rateA:n=>`${n} од`,cancel:'Болих',
-  easy:'Хялбар',mid:'Дунд',hard:'Хэцүү',
+  easy:'Хялбар',mid:'Дунд',hard:'Хэцүү',ai:'AI',
   lede:n=>`Counter-Strike-ийн ${n} тамирчнаас $20-оор 5 хүнтэй баг цуглуулж, 13 раунд тоглуул.`,
   yourName:'Таны нэр',namePh:'Нэрээ бичнэ үү',modesAria:'Тоглох горим',
   mCpu:'Компьютерын эсрэг',mCpuSub:'Хялбар, дунд, хэцүү түвшин',
@@ -1240,7 +1254,7 @@ mn:{
   iglHint:pct=>`IGL: багийн бусад тамирчид +${pct}%`,
   iglHave:'Танд IGL аль хэдийн байгаа',
   clutchHint:pct=>`Андердог: ганцаараа үлдэхэд +${pct}%`,
-  cpuThinking:'Компьютер бодож байна…',deciding:n=>`${n} шийдэж байна…`,
+  cpuThinking:'Компьютер бодож байна…',aiName:'Draftly AI',aiTitle:'Draftly AI туслах',aiPh:'Асуултаа бичээрэй…',aiSend:'Илгээх',aiEmpty:'Дүрэм, тоглогч, стратегийн талаар юу ч асуугаарай. Драфтын үеэр одоо юу хийхийг ч зөвлөнө.',aiQuick:['Дүрмийг товч тайлбарла','Одоо юу хийвэл дээр вэ?','Шилдэг 5 карт аль нь вэ?'],aiErr:'AI одоогоор хариулж чадсангүй. Түр хүлээгээд дахин оролдоорой.',aiSlow:'Хэт олон асуулт ирлээ. Нэг минут хүлээгээрэй.',aiBusy:'AI бичиж байна…',aiFine:'AI өрсөлдөгч нүүдэл бүрээ бодож шийдээд, тантай ярина. Холболт удаан бол хэцүү компьютер шиг тоглоно.',aiThinking:'Draftly AI бодож байна…',deciding:n=>`${n} шийдэж байна…`,
   seatsAria:n=>`${n}/5 суудал`,empty:'Хоосон',
   metaAvg:'Дундаж',metaGive:'өгөх',metaSkip:'алгасах',free:'Үнэгүй',
   openTurnOf:n=>'Нээх ээлж: '+n,yourOpen:'Таны нээх ээлж',
@@ -1346,7 +1360,7 @@ en:{
   fbSend:'Send',fbThanks:'Thanks! Your feedback was sent.',fbEmpty:'Write your suggestion first',fbFail:'Could not send. Please try again.',fbSlow:'Too many sends. Please wait a bit and try again.',fbNo:'Feedback cannot be sent from here.',
   askT:'Did you enjoy the game?',askSub:'Give it stars and tell us what could be better. Optional.',later:'Later',askNeed:'Pick stars or write something',
   rateQ:'How many stars would you give this game?',rateThx:n=>`Thanks! You gave ${n}★. Tap again to change it.`,rateA:n=>`${n} stars`,cancel:'Cancel',
-  easy:'Easy',mid:'Medium',hard:'Hard',
+  easy:'Easy',mid:'Medium',hard:'Hard',ai:'AI',
   lede:n=>`Build a 5-player team from ${n} Counter-Strike pros with $20, then play it out to 13 rounds.`,
   yourName:'Your name',namePh:'Type your name',modesAria:'Game mode',
   mCpu:'Vs computer',mCpuSub:'Easy, medium or hard',
@@ -1365,7 +1379,7 @@ en:{
   iglHint:pct=>`IGL: teammates +${pct}%`,
   iglHave:'You already have an IGL',
   clutchHint:pct=>`Underdog: +${pct}% when last alive`,
-  cpuThinking:'Computer is thinking…',deciding:n=>`${n} is deciding…`,
+  cpuThinking:'Computer is thinking…',aiName:'Draftly AI',aiTitle:'Draftly AI assistant',aiPh:'Ask anything…',aiSend:'Send',aiEmpty:'Ask about the rules, players or strategy. During a draft it can tell you what to do next.',aiQuick:['Explain the rules briefly','What should I do now?','Which are the top 5 cards?'],aiErr:'The AI could not answer right now. Please try again in a moment.',aiSlow:'Too many questions. Please wait a minute.',aiBusy:'The AI is typing…',aiFine:'The AI opponent thinks through every move and talks to you. On a slow connection it plays like the hard computer.',aiThinking:'Draftly AI is thinking…',deciding:n=>`${n} is deciding…`,
   seatsAria:n=>`${n}/5 seats`,empty:'Empty',
   metaAvg:'Avg',metaGive:'gifts',metaSkip:'skips',free:'Free',
   openTurnOf:n=>n+' opens',yourOpen:'Your turn to open',
@@ -2527,8 +2541,8 @@ function botValue(g,t,id){
   v*=sc;
   v*=clamp((money/left)/seat,.6,1.5);
   if(left===1)v=Math.max(v,money*(p.hc>=GM.rar[1]?1:p.hc>=GM.rar[3]?.6:.25));
-  v+=(Math.random()*2-1)*({easy:3,mid:1.5,hard:.6}[g.diff]||1.5);
-  const reserve=g.diff==='hard'?left-1:g.diff==='mid'?Math.floor((left-1)/2):0;
+  v+=(Math.random()*2-1)*({easy:3,mid:1.5,hard:.6,ai:.6}[g.diff]||1.5);
+  const reserve=g.diff==='hard'||g.diff==='ai'?left-1:g.diff==='mid'?Math.floor((left-1)/2):0;
   return clamp(Math.round(v),0,Math.max(0,money-reserve));
 }
 function botMove(g,t){
@@ -2557,7 +2571,7 @@ function scheduleBot(){
   const seq=G.seq,gid=G.gid,first=G.cardNo===1&&G.phase==='offer'?Math.max(0,G.startedAt+FLIP_MS-Date.now()):0;
   setTimeout(()=>{
     if(!G||G.gid!==gid||G.seq!==seq||G.actor!==1)return;
-    const m=botMove(G,1);if(m&&act(G,1,m[0],m[1]))afterChange();
+    const m=botMove(G,1);if(G.diff==='ai'){aiMove(G,m);return;}if(m&&act(G,1,m[0],m[1]))afterChange();
   },Math.max(first,(G.cardAt||0)+REVEAL_MS-Date.now())+650+Math.random()*900);
 }
 
@@ -2574,7 +2588,7 @@ function render(){
   if(PUB.tr&&!pubHosting()&&!(SCREEN==='online'&&onlinePub())&&SCREEN!=='pubseek')pubStop();
   UI.pubList=null;
   ({hub:renderHub,home:renderHome,cpu:renderCpuSetup,local:renderLocalSetup,online:renderOnlineSetup,pubseek:renderPubSeek,lobby:renderLobby,draft:renderDraft,match:renderMatch,guide:renderGuide})[SCREEN]();
-  renderBar();chatSync();
+  renderBar();chatSync();aiSync();
   if(UI.lastScreen!==SCREEN){UI.lastScreen=SCREEN;const w=$('#app .wrap');if(w&&!reduceMotion())w.classList.add('enter');}
 }
 function tickNum(el,from,to,ms,fmt){
@@ -2676,7 +2690,7 @@ function renderCpuSetup(){
         <div class="seg" role="group" aria-labelledby="dl">${DIFFS.map(k=>`<button data-act="diff" data-d="${k}" aria-pressed="${UI.diff===k}">${T(k)}</button>`).join('')}</div></div>
     </section>
     <button class="btn" data-act="start-cpu">${T('start')}</button>
-    <p class="fine">${T('cpuFine')}</p></main>`;
+    <p class="fine" id="cpufine">${T(UI.diff==='ai'?'aiFine':'cpuFine')}</p></main>`;
 }
 function renderLocalSetup(){
   $('#app').innerHTML=`<main class="wrap">${topBar(T('mLocal'))}
@@ -2689,7 +2703,7 @@ function renderLocalSetup(){
 }
 function startCpu(){
   const n=myName();DB.last.diff=UI.diff;saveDB();
-  G=newGame('cpu',[n,T('cpuName')],UI.diff);G.streak=[recOf(n).s||0,0];UI.lastCard=null;go('draft');scheduleBot();
+  G=newGame('cpu',[n,T(UI.diff==='ai'?'aiName':'cpuName')],UI.diff);G.streak=[recOf(n).s||0,0];UI.lastCard=null;go('draft');scheduleBot();
 }
 function startLocal(){
   let a=myName(),b=cleanName($('#nm2').value)||T('player2');
@@ -2733,7 +2747,7 @@ function seatsHtml(g,t,ns){
     return Array.from({length:cap},(_,j)=>`<span class="${j<have?'f':''} ${k&&!j?'gap':''} ${ty===last&&j===have-1?'pop':''}" title="${T('seat_'+ty)}"></span>`).join('');}).join('');
 }
 function nameC(t){return `<span class="${t?'tb':'ta'}">${esc(G.names[t])}</span>`;}
-function waitText(t){if(G.mode==='cpu')return T('cpuThinking');if(G.mode==='online')return T('deciding',esc(G.names[t]));return '';}
+function waitText(t){if(G.mode==='cpu')return T(G.diff==='ai'?'aiThinking':'cpuThinking');if(G.mode==='online')return T('deciding',esc(G.names[t]));return '';}
 function renderBudget(){
   const g=G,both=g.mode==='local',sides=both?[0,1]:[g.mode==='online'?NET.team:0];
   const row=t=>`<div class="field budrow"><label><span class="${t?'tb':'ta'}">●</span> ${esc(g.names[t])}</label>
@@ -2894,7 +2908,7 @@ function humanAct(a,v){
 function settle(){
   if(!G||!G.res||SETTLED.has(G.gid))return;markSettled(G.gid);
   const w=G.res.win,rec=(n,t)=>record(n,w===t?'w':'l');
-  if(G.mode==='cpu')rec(G.names[0],0);else if(G.mode==='local'){rec(G.names[0],0);rec(G.names[1],1);}else rec(NET.name,NET.team);
+  if(G.mode==='cpu'){rec(G.names[0],0);aiMatchLine();}else if(G.mode==='local'){rec(G.names[0],0);rec(G.names[1],1);}else rec(NET.name,NET.team);
 }
 const stk=n=>n>0?`<span class="stk" title="${T('streakT')}">🔥${n}</span>`:'';
 
@@ -3021,7 +3035,7 @@ function refreshAfter(){
 }
 function again(){
   const [a,b]=G.names;
-  G=G.mode==='cpu'?newGame('cpu',[a,T('cpuName')],G.diff):newGame('local',[a,b]);
+  G=G.mode==='cpu'?newGame('cpu',[a,T(G.diff==='ai'?'aiName':'cpuName')],G.diff):newGame('local',[a,b]);
   G.streak=[recOf(a).s||0,G.mode==='cpu'?0:(recOf(b).s||0)];
   UI.lastCard=null;go('draft');scheduleBot();
 }
@@ -3244,6 +3258,124 @@ function chatSync(){
   const log=$('#chatlog'),stick=log.scrollHeight-log.scrollTop-log.clientHeight<40||!log.childElementCount;
   log.innerHTML=CHAT.log.length?CHAT.log.map(x=>`<div class="cm ${x.me?'me':''}">${esc(x.m)}</div>`).join(''):`<p class="cempty">${T('chatEmpty')}</p>`;
   if(stick)log.scrollTop=log.scrollHeight;
+}
+/* ================= Draftly AI: the assistant chat and the AI opponent (server: /api/ai on NVIDIA NIM) ================= */
+// The chat sits in the corner button whenever the online room chat is not there. Its messages stay in memory only.
+// The AI opponent is the computer's "AI" level: the regular bot works out its move, the model may pick another legal one
+// and says a line; when the model is slow or unreachable the regular move is played, so the game never waits on it.
+const AIC={log:[],open:false,busy:false,draft:'',peek:null,peekT:0,lastSay:0};
+const ICON_AI='<svg viewBox="0 0 24 24"><path d="M12 3.5l1.9 4.7 4.6 1.8-4.6 1.8L12 16.5l-1.9-4.7L5.5 10l4.6-1.8z"/><path d="M18.5 15.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z"/></svg>';
+const aiVsAI=()=>!!(G&&G.mode==='cpu'&&G.diff==='ai');
+const aiOn=()=>!chatOn();
+const aiClean=s=>String(s==null?'':s).replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g,'').replace(/\n{3,}/g,'\n\n').trim().slice(0,500);
+const aiStrip=s=>String(s||'').replace(/<[^>]+>/g,'').replace(/\*\*|__|`/g,'').replace(/^#+\s*/gm,'').trim();
+const aiCard=p=>{const tn=teamName(p),rn=roleName(p);return `${pName(p)} (${T('rl_'+GK)} ${fmtR(p.hl)}, ${rn}${tn&&tn!==rn?', '+tn:''}${p.cc?', '+p.cc:''}, rarity ${rarOf(p.hc)}${p.special?', rare prime card':''})`;};
+function aiDraftState(g,t){   // the draft as plain text, seen from side t
+  const o=1-t,team=ids=>ids.length?ids.map(i=>`${pName(P[i])} ${fmtR(P[i].hl)}`).join(', '):'—',L=[];
+  L.push(`Game: ${T('g_'+GK)}${gsub()}. Each side fills ${SLOTS} seats with a $${g.budget||'?'} budget.`);
+  L.push(`${g.names[t]}: $${g.money[t]}, ${slotsLeft(g,t)} seats left. Team: ${team(g.rost[t])}.`);
+  L.push(`${g.names[o]}: $${g.money[o]}, ${slotsLeft(g,o)} seats left. Team: ${team(g.rost[o])}.`);
+  if(g.cur!=null)L.push(`Card on the table: ${aiCard(P[g.cur])}.`);
+  if(g.phase==='bid'&&g.hi>=0)L.push(`Bidding: the bid is $${g.bid}, ${g.names[g.hi]} leads.`);
+  const rest=g.deck.slice(g.ptr).map(i=>P[i]).sort((a,b)=>b.hc-a.hc);
+  L.push(`Cards still in the deck: ${rest.length}${rest.length?'; the best of them: '+rest.slice(0,4).map(p=>`${pName(p)} ${fmtR(p.hl)}`).join(', '):''}.`);
+  return L.join('\n');
+}
+function aiCtx(){   // what the assistant knows about the page right now
+  const L=[`Screen: ${SCREEN}. Player name: ${myName()||'?'}.`,`Current game: ${T('g_'+GK)}${gsub()} (rating label: ${T('rl_'+GK)}).`];
+  try{L.push('Rules: '+rulesList(false).map(aiStrip).join(' | '));}catch(e){}
+  const top=P.filter(p=>!p.special).sort((a,b)=>b.hc-a.hc).slice(0,24).map(p=>{const tn=teamName(p),rn=roleName(p);return `${pName(p)} ${fmtR(p.hl)} ${rn}${tn&&tn!==rn?' '+tn:''}`;});
+  L.push('Top cards in this game: '+top.join('; '));
+  if(PRIMES.length)L.push('Rare prime cards: '+PRIMES.slice(0,6).map(id=>`${pName(P[id])} ${fmtR(P[id].hl)}`).join(', '));
+  if(G&&(SCREEN==='draft'||SCREEN==='match')){
+    const me=myTeam();
+    L.push(`Mode: ${G.mode}${G.mode==='cpu'?' against the computer, level '+G.diff+(G.diff==='ai'?' (that opponent is you, Draftly AI)':''):''}. The player asking is ${G.names[me]}.`);
+    if(G.phase!=='budget'&&!G.res)L.push(aiDraftState(G,me));
+    if(G.res)L.push(`The match is over. Winner: ${G.names[G.res.win]}.`);
+  }
+  return L.join('\n').slice(0,6800);
+}
+async function aiPost(body,ms){
+  const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),ms);
+  try{
+    const r=await fetch('/api/ai',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.assign({lang:LANG(),game:GK},body)),signal:ctl.signal});
+    const d=await r.json().catch(()=>({}));
+    return r.ok?d:Object.assign({},d,{error:d.error||r.status});
+  }catch(e){return {error:'net'};}
+  finally{clearTimeout(tm);}
+}
+function aiPush(me,m,bot){AIC.log.push({me,m,bot:!!bot});if(AIC.log.length>40)AIC.log.shift();}
+async function aiAsk(text){
+  const m=aiClean(text);if(!m||AIC.busy)return false;
+  aiPush(true,m);AIC.busy=true;aiSync();
+  const d=await aiPost({kind:'chat',messages:AIC.log.slice(-10).map(x=>({role:x.me?'user':'assistant',content:x.m})),ctx:aiCtx()},32000);
+  AIC.busy=false;aiPush(false,d.text?aiStrip(d.text):T(d.error==='slow-down'?'aiSlow':'aiErr'));aiSync();
+  return true;
+}
+function aiSpeak(line){   // the AI opponent says something: it goes into the chat and shows for a moment by the button
+  const m=aiClean(line);if(!m)return;
+  aiPush(false,m,true);
+  if(!AIC.open){AIC.peek=m;clearTimeout(AIC.peekT);AIC.peekT=setTimeout(()=>{AIC.peek=null;aiSync();},5000);}
+  aiSync();
+}
+function aiOptions(g,t,m){   // the legal moves as text for the model; the regular bot's move is marked (suggested)
+  const W=botValue(g,t,g.cur),cand=[];
+  if(g.phase==='bid'){
+    cand.push(['pass']);
+    [g.bid+1,g.bid+2,W].forEach(v=>{v=Math.floor(v);if(v>g.bid&&v<=g.money[t]&&!cand.some(c=>c[1]===v))cand.push(['raise',v]);});
+  }else legalActs(g,t).forEach(a=>cand.push([a]));
+  const say=c=>c[0]==='raise'?`raise — bid $${c[1]}`
+    :c[0]==='take'?(g.kind==='normal'&&g.money[1-t]>=2?'take — keep the card and open the bidding at $1 (the opponent may outbid you)':g.kind==='last'?'take — free, it fills a seat':'take — buy it for $1')
+    :c[0]==='give'?`give — hand the card to the opponent for free (${g.gives[t]} gives left)`
+    :c[0]==='pass'?(g.phase==='bid'?`pass — let ${g.names[g.hi]} have it for $${g.bid}`:'pass — let the opponent have it for free')
+    :c[0]==='skip'?`skip — throw the card away (${(g.skips||[0,0])[t]} skips left)`:c[0];
+  const text=cand.map(c=>say(c)+(m&&c[0]===m[0]&&(c[0]!=='raise'||c[1]===m[1])?' (suggested)':''));
+  return {cand,text,W};
+}
+async function aiMove(g,m){
+  const gid=g.gid,seq=g.seq,{cand,text,W}=aiOptions(g,1,m);
+  const ms=Math.max(2500,Math.min(8000,g.deadline-Date.now()-2500));
+  const d=await aiPost({kind:'move',state:aiDraftState(g,1)+`\nWhat this card is worth to you by your own count: $${W}.`,options:text,ms},ms+1500);
+  if(!G||G.gid!==gid||G.seq!==seq||G.actor!==1)return;
+  let mv=m;
+  if(d&&d.choice>=1&&d.choice<=cand.length&&legalActs(G,1).includes(cand[d.choice-1][0]))mv=cand[d.choice-1];
+  if(mv&&act(G,1,mv[0],mv[1]))afterChange();
+  else if(m&&act(G,1,m[0],m[1]))afterChange();
+  const now=Date.now();
+  if(d&&d.say&&now-AIC.lastSay>5000){AIC.lastSay=now;aiSpeak(d.say);}
+}
+async function aiMatchLine(){
+  if(!aiVsAI()||!G.res)return;
+  const names=t=>G.rost[t].map(i=>pName(P[i])).join(', ');
+  const d=await aiPost({kind:'say',event:`The match is over: you (Draftly AI) ${G.res.win===1?'won':'lost'} against ${G.names[0]}. Your team: ${names(1)}. Their team: ${names(0)}.`},11000);
+  if(d&&d.say)aiSpeak(d.say);
+}
+function aiSync(){
+  const el=$('#aichat');if(!el)return;
+  document.body.classList.toggle('aiopen',AIC.open&&aiOn());
+  document.body.classList.toggle('aifabon',aiOn());
+  if(!aiOn()){if(el.innerHTML)el.innerHTML='';el.dataset.k='';return;}
+  if(!AIC.open){
+    el.dataset.k='';
+    el.innerHTML=`${AIC.peek?`<div class="chatpeek aipeek" data-act="ai-open"><b>${T('aiName')}</b>${esc(AIC.peek)}</div>`:''}
+      <button class="chatfab aifab" data-act="ai-open" aria-label="${T('aiTitle')}" title="${T('aiTitle')}">${ICON_AI}</button>`;
+    return;
+  }
+  // drawn once, then only the messages and the send button change, so typing is never interrupted
+  if(el.dataset.k!=='open'){
+    el.dataset.k='open';
+    el.innerHTML=`<section class="chatbox aibox" role="dialog" aria-label="${T('aiTitle')}">
+      <div class="chd"><b><span class="aidot">${ICON_AI}</span>${T('aiTitle')}</b><button data-act="ai-close" aria-label="${T('close')}">✕</button></div>
+      <div class="chatlog" id="ailog" aria-live="polite"></div>
+      <div class="chatquick">${T('aiQuick').map(q=>`<button data-act="ai-quick" data-q="${esc(q)}">${esc(q)}</button>`).join('')}</div>
+      <form class="chatin" data-form="ai" autocomplete="off"><input id="aiin" maxlength="500" enterkeyhint="send" placeholder="${T('aiPh')}" aria-label="${T('aiPh')}"><button type="submit" id="aibtn">${T('aiSend')}</button></form></section>`;
+    const i=$('#aiin');i.value=AIC.draft;if(matchMedia('(hover:hover)').matches)i.focus();
+  }
+  $('#aibtn').disabled=AIC.busy;
+  const log=$('#ailog'),stick=log.scrollHeight-log.scrollTop-log.clientHeight<40||!log.childElementCount;
+  log.innerHTML=(AIC.log.length?AIC.log.map(x=>`<div class="cm ${x.me?'me':''}${x.bot?' bot':''}">${esc(x.m)}</div>`).join(''):`<p class="cempty">${T('aiEmpty')}</p>`)
+    +(AIC.busy?`<div class="cm typing" role="status" aria-label="${T('aiBusy')}"><i></i><i></i><i></i></div>`:'');
+  if(stick||AIC.busy)log.scrollTop=log.scrollHeight;
 }
 function hostStart(){
   if(NET.role!=='host'||!NET.opp||!NET.gr)return;
@@ -3564,7 +3696,7 @@ document.addEventListener('click',e=>{
     case 'psort':UI.psort=b.dataset.k;document.querySelectorAll('[data-act="psort"]').forEach(x=>x.setAttribute('aria-pressed',x===b));fillPlayers();break;
     case 'goat-x':b.remove();break;
     case 'close':closeModal();break;
-    case 'diff':UI.diff=b.dataset.d;document.querySelectorAll('[data-act="diff"]').forEach(x=>x.setAttribute('aria-pressed',x===b));break;
+    case 'diff':UI.diff=b.dataset.d;document.querySelectorAll('[data-act="diff"]').forEach(x=>x.setAttribute('aria-pressed',x===b));{const f=$('#cpufine');if(f)f.textContent=T(UI.diff==='ai'?'aiFine':'cpuFine');}break;
     case 'start-cpu':startCpu();break;
     case 'start-local':startLocal();break;
     case 'do':humanAct(b.dataset.a);break;
@@ -3586,14 +3718,18 @@ document.addEventListener('click',e=>{
     case 'chat-open':CHAT.open=true;CHAT.unread=0;CHAT.peek=null;chatSync();break;
     case 'chat-close':{const i=$('#chatin');if(i)CHAT.draft=i.value;}CHAT.open=false;chatSync();break;
     case 'chat-quick':chatSend(b.dataset.q);break;
+    case 'ai-open':AIC.open=true;AIC.peek=null;aiSync();break;
+    case 'ai-close':{const i=$('#aiin');if(i)AIC.draft=i.value;}AIC.open=false;aiSync();break;
+    case 'ai-quick':aiAsk(b.dataset.q);break;
     case 'leave':if(G&&G.phase!=='match')quitModal();else netLeave();break;
     case 'copy':{const link=location.origin+location.pathname+'#room-'+NET.code;
       (navigator.clipboard?navigator.clipboard.writeText(link):Promise.reject()).then(()=>toast(T('copied')),()=>toast(link));break;}
   }
 });
-document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(CHAT.open&&!$('#modal').innerHTML){CHAT.open=false;chatSync();return;}closeModal();});
+document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(CHAT.open&&!$('#modal').innerHTML){CHAT.open=false;chatSync();return;}if(AIC.open&&aiOn()&&!$('#modal').innerHTML){AIC.open=false;aiSync();return;}closeModal();});
 document.addEventListener('submit',e=>{
   const f=e.target;
+  if(f.dataset&&f.dataset.form==='ai'){e.preventDefault();const i=$('#aiin');if(i&&i.value.trim()&&!AIC.busy){aiAsk(i.value);i.value='';AIC.draft='';}return;}
   if(f.dataset&&f.dataset.form==='chat'){e.preventDefault();const i=$('#chatin');if(i&&chatSend(i.value)){i.value='';CHAT.draft='';}return;}
   if(!f.dataset||f.dataset.form!=='bid')return;e.preventDefault();
   if(!G||G.phase!=='bid')return;
