@@ -2097,7 +2097,7 @@ const GAMES={
    groups:()=>MARVEL_DATA.map(([t,,ps])=>[t,ps]),mk:()=>{const p=buildP(MARVEL_DATA,(a,g)=>({nick:a[0],role:a[1],cc:'',hl:a[2],hc:a[2],tg:g[1]}));
      MARVEL_RARES.forEach(([nick,role,r,gk,chance])=>p.push({id:p.length,nick,role,cc:'',hl:r,hc:r,team:'Cosmic',tg:'COS',peak:'Cosmic',sfx:'cosmic',gk,chance,special:true}));return p;},tag:p=>p.tg}};
 // Games hidden from players. Their code and data stay; take a key out of this list to bring the game back.
-const HIDDEN_GAMES=['food','beer'];
+const HIDDEN_GAMES=['food'];
 HIDDEN_GAMES.forEach(k=>delete GAMES[k]);
 const GAME_KEYS=Object.keys(GAMES);
 Object.values(GAMES).forEach(g=>{g.P=g.mk();});
